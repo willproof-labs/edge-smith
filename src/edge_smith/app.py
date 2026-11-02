@@ -448,8 +448,15 @@ class EdgeSmith:
         ]
         for number, (title, step) in enumerate(steps, start=1):
             self.out(f"[{number}/{len(steps)}] edge-smith {title}")
-            if not dry_run and step() != 0:
-                self.out(f"Step '{title}' failed; fix it and run the command above again.")
+            if dry_run:
+                continue
+            try:
+                failed = step() != 0
+            except EdgeSmithError as error:
+                self.out(f"error: {error}")
+                failed = True
+            if failed:
+                self.out(f"Step '{title}' failed; fix it, then run 'edge-smith {title}' again.")
                 return 1
         return 0
 
