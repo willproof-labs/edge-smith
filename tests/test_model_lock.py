@@ -1,0 +1,77 @@
+"""Tests for edge_smith.models.lockfile: trust-on-first-use fingerprints of model files."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import pytest
+
+from edge_smith.errors import ForbiddenFormatError, IntegrityError, UnlockedModelError
+from edge_smith.models.lockfile import ModelLock
+from edge_smith.paths import ProjectPaths
+from tests.conftest import write_file
+
+TODAY = date(2026, 11, 2)
+
+
+def make_lock(project: ProjectPaths) -> ModelLock:
+    return ModelLock(
+        lock_file=project.model_lock_file,
+        models_dir=project.models_dir,
+        allowed_extensions=frozenset({".gguf"}),
+        clock=lambda: TODAY,
+    )
+
+
+def test_first_record_stores_fingerprint_and_metadata(project: ProjectPaths) -> None:
+    model = write_file(project.models_dir / "gemma" / "gemma-Q4_K_M.gguf", b"weights")
+    lock = make_lock(project)
+
+    entry = lock.record(model, source="ggml-org/gemma")
+
+    stored = json.loads(project.model_lock_file.read_text(encoding="utf-8"))
+    assert stored["files"]["gemma/gemma-Q4_K_M.gguf"]["sha256"] == entry.sha256
+    assert entry.size == len(b"weights")
+    assert entry.source == "ggml-org/gemma"
+    assert entry.recorded == "2026-11-02"
+
+
+def test_verify_passes_for_an_unchanged_file(project: ProjectPaths) -> None:
+    model = write_file(project.models_dir / "m" / "m.gguf", b"weights")
+    make_lock(project).record(model, source="ggml-org/m")
+
+    make_lock(project).verify(model)  # a fresh instance reads the saved lock
+
+
+def test_verify_detects_a_modified_file(project: ProjectPaths) -> None:
+    model = write_file(project.models_dir / "m" / "m.gguf", b"weights")
+    make_lock(project).record(model, source="ggml-org/m")
+    model.write_bytes(b"tampered")
+
+    with pytest.raises(IntegrityError, match="m/m.gguf"):
+        make_lock(project).verify(model)
+
+
+def test_recording_again_never_overwrites_a_different_fingerprint(project: ProjectPaths) -> None:
+    model = write_file(project.models_dir / "m" / "m.gguf", b"weights")
+    lock = make_lock(project)
+    lock.record(model, source="ggml-org/m")
+    model.write_bytes(b"tampered")
+
+    with pytest.raises(IntegrityError):
+        lock.record(model, source="ggml-org/m")
+
+
+def test_verify_refuses_a_file_that_was_never_recorded(project: ProjectPaths) -> None:
+    model = write_file(project.models_dir / "m" / "m.gguf")
+
+    with pytest.raises(UnlockedModelError):
+        make_lock(project).verify(model)
+
+
+def test_pickle_formats_are_refused(project: ProjectPaths) -> None:
+    model = write_file(project.models_dir / "m" / "pytorch_model.bin")
+
+    with pytest.raises(ForbiddenFormatError, match=r"\.bin"):
+        make_lock(project).record(model, source="ggml-org/m")
