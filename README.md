@@ -2,14 +2,26 @@
 
 *[Version française](README.fr.md)*
 
-A reproducible, security-first benchmark lab for small language models (SLMs) running
-entirely on your own hardware: CPU, discrete GPU and integrated GPU, alone or combined.
+**Find the best small AI model your devices can really run: measured on your own hardware,
+not guessed.**
 
-edge-smith answers practical questions before you build an on-device AI application: which
-model and which quantization keep enough quality, how fast they run on each device, and
-whether splitting a model between the discrete GPU, the iGPU and the CPU pays off. It
-measures with llama.cpp's own tools, keeps the results free of anything that identifies
-your machine, and aggregates results from several devices.
+## Why edge-smith
+
+An AI application that runs 100 % on the device has to pick a model, a quantization and a
+way to spread the work over the CPU, the discrete GPU and the integrated GPU. Every choice
+trades quality for speed and memory, and the right answer depends on the machine.
+
+- **For** developers of on-device AI applications for PCs, Macs, phones and tablets.
+- **The problem**: published benchmarks come from other machines, and rarely say how much
+  quality a smaller model or a quantization actually costs.
+- **The answer**: edge-smith measures speed, memory and fidelity on your own devices,
+  explores how to split a model across them, and shows the best trade-offs on a Pareto front.
+- **The difference**: results are reproducible (verified engines, fingerprinted models,
+  versioned configurations), the lab is secure by default, and machines stay anonymous, so
+  results from several devices can be shared and compared.
+
+Language models are measured today through llama.cpp; other model families (speech,
+vision) are meant to plug in as new engines.
 
 ## Features
 

@@ -2,15 +2,29 @@
 
 *[English version](README.md)*
 
-Un laboratoire de benchmark reproductible et axé sécurité pour petits modèles de langage
-(SLM) exécutés entièrement sur votre propre matériel : CPU, GPU dédié et GPU intégré, seuls ou
-combinés.
+**Trouver le meilleur petit modèle d'IA que vos appareils peuvent vraiment faire tourner :
+mesuré sur votre propre matériel, pas deviné.**
 
-edge-smith répond à des questions concrètes avant de construire une application d'IA embarquée :
-quel modèle et quelle quantification gardent assez de qualité, à quelle vitesse ils tournent
-sur chaque périphérique, et si répartir un modèle entre le GPU dédié, l'iGPU et le CPU vaut le
-coup. Il mesure avec les outils de llama.cpp, garde les résultats exempts de tout ce qui
-identifie votre machine, et agrège les résultats de plusieurs appareils.
+## Pourquoi edge-smith
+
+Une application d'IA qui tourne à 100 % sur l'appareil doit choisir un modèle, une
+quantification et une façon de répartir le travail entre le CPU, le GPU dédié et le GPU
+intégré. Chaque choix échange de la qualité contre de la vitesse et de la mémoire, et la
+bonne réponse dépend de la machine.
+
+- **Pour** les développeurs d'applications d'IA embarquée sur PC, Mac, téléphones et
+  tablettes.
+- **Le problème** : les benchmarks publiés viennent d'autres machines, et disent rarement
+  combien de qualité coûte réellement un modèle plus petit ou une quantification.
+- **La réponse** : edge-smith mesure vitesse, mémoire et fidélité sur vos propres appareils,
+  explore comment y répartir un modèle, et montre les meilleurs compromis sur un front de
+  Pareto.
+- **La différence** : les résultats sont reproductibles (moteurs vérifiés, modèles avec
+  empreinte, configurations versionnées), le labo est sécurisé par défaut et les machines
+  restent anonymes : les résultats de plusieurs appareils peuvent être partagés et comparés.
+
+Les modèles de langage sont mesurés aujourd'hui avec llama.cpp ; d'autres familles de modèles
+(voix, vision) ont vocation à s'y brancher comme nouveaux moteurs.
 
 ## Fonctionnalités
 
