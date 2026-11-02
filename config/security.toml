@@ -1,0 +1,15 @@
+# Security policy enforced by edge-smith. See docs/en/SECURITY.md (docs/fr/SECURITY.md).
+
+# Hugging Face organisations whose models may be downloaded without --allow-untrusted.
+trusted_hf_publishers = ["ggml-org", "google", "Qwen", "unsloth"]
+
+# Only these file types may enter models/. GGUF holds tensors and metadata, no executable
+# code, unlike pickle-based formats (.bin, .pt, .pth, .ckpt).
+allowed_model_extensions = [".gguf"]
+
+# Refuse to install an engine archive when the GitHub release does not publish its SHA-256.
+require_release_digest = true
+
+# Local ports that local inference servers commonly use; the audit reports any of them
+# listening on an address other than the loopback.
+watched_ports = [8012, 8080, 8081, 8082, 11434, 12434, 50052]

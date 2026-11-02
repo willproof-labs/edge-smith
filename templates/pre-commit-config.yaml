@@ -1,0 +1,33 @@
+# À copier à la racine de tes projets sous le nom .pre-commit-config.yaml, puis :
+#   pre-commit install          # active les contrôles à chaque commit
+#   pre-commit autoupdate       # met les versions ci-dessous à jour (elles servent de point de départ)
+repos:
+  # Python : formatage + lint PEP 8, docstrings (règles pydocstyle intégrées à Ruff), règles de sécurité (bandit)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  # Secrets (clés d'API, mots de passe) : bloque le commit avant qu'ils n'entrent dans l'historique git
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+
+  # Rust : formatage et lint officiels (nécessitent cargo dans le PATH)
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --all -- --check
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --all-targets -- -D warnings
+        language: system
+        types: [rust]
+        pass_filenames: false

@@ -1,0 +1,39 @@
+# llama.cpp builds to install under engines/<name>/.
+# "tag" is "latest" or a precise release (for example "b6990") to freeze the environment.
+# Asset patterns are regular expressions matched against the file names of the GitHub
+# release, listed per operating system (windows, linux, macos). An engine without patterns
+# for the current system is simply skipped. Single quotes keep backslashes literal.
+
+repo = "ggml-org/llama.cpp"
+tag = "latest"
+
+[engines.cpu]
+enabled = true
+assets.windows = ['^llama-.*bin-win-cpu-x64\.zip$']
+assets.linux = ['^llama-.*bin-ubuntu-x64\.(zip|tar\.gz)$']
+assets.macos = ['^llama-.*bin-macos-arm64\.(zip|tar\.gz)$']
+
+[engines.cuda]
+enabled = true
+assets.windows = ['^llama-.*bin-win-cuda-13[\d.]*-x64\.zip$', '^cudart-.*win-cuda-13[\d.]*-x64\.zip$']
+
+[engines.cuda12]
+enabled = false
+assets.windows = ['^llama-.*bin-win-cuda-12[\d.]*-x64\.zip$', '^cudart-.*win-cuda-12[\d.]*-x64\.zip$']
+
+[engines.vulkan]
+enabled = true
+assets.windows = ['^llama-.*bin-win-vulkan-x64\.zip$']
+assets.linux = ['^llama-.*bin-ubuntu-vulkan-x64\.(zip|tar\.gz)$']
+
+[engines.sycl]
+enabled = true
+assets.windows = ['^llama-.*bin-win-sycl-x64\.zip$']
+
+[engines.openvino]
+enabled = false
+assets.windows = ['^llama-.*bin-win-openvino-[\d.]*-?x64\.zip$']
+
+[engines.rocm]
+enabled = false
+assets.windows = ['^llama-.*bin-win-(rocm|hip)-[\w.-]*x64\.zip$']

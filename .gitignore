@@ -1,0 +1,29 @@
+# --- Large or re-creatable data: never versioned -------------------------
+/engines/
+/models/
+/datasets/
+*.gguf
+*.bin
+
+# --- Private data: machine inventory, alias, notes, deny list ------------
+private/
+
+# --- Python ----------------------------------------------------------------
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Raw tool logs (may contain local paths) -------------------------------
+results/**/logs/
+
+# --- Editors ---------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/

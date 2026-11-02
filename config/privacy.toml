@@ -1,0 +1,13 @@
+# What may be published in results/ (versioned). Everything else stays in private/.
+# See docs/en/SECURITY.md, section "Privacy" (docs/fr/SECURITY.md, "Confidentialité").
+
+# "class": CPU/GPU models, VRAM, RAM size and speed (useful to compare machines).
+# "none":  the random machine alias only.
+publish_hardware = "class"
+
+# JSON keys whose values are replaced by "<redacted>" in every published result,
+# whatever tool produced them.
+redact_json_keys = [
+    "pretty_env_info", "env_info", "hostname", "host_name", "node", "username", "user",
+    "platform", "cpu_info", "gpu_info", "machine",
+]

@@ -1,0 +1,71 @@
+# GGUF models to download into models/<name>/.
+# "include": file patterns passed to the Hugging Face download (GGUF only).
+# "name" is the short reference used everywhere else: gemma4-e2b:Q4_K_M.
+# Optional "revision": a Hugging Face commit to pin, for reproducibility.
+# The "-unsloth" entries provide other quantizations of the same model, to explore the
+# speed / fidelity trade-off; the "qwen-coder-*" entries are coding-assistant candidates.
+
+[[models]]
+name = "gemma4-e2b"
+enabled = true
+repo = "ggml-org/gemma-4-E2B-it-GGUF"
+include = ["*Q4_K_M*.gguf", "*Q8_0*.gguf"]
+
+[[models]]
+name = "gemma4-e4b"
+enabled = true
+repo = "ggml-org/gemma-4-E4B-it-GGUF"
+include = ["*Q4_K_M*.gguf", "*Q8_0*.gguf"]
+
+[[models]]
+name = "gemma4-12b"
+enabled = false
+repo = "ggml-org/gemma-4-12B-it-GGUF"
+include = ["*Q4_K_M*.gguf"]
+
+[[models]]
+name = "gemma4-e2b-unsloth"
+enabled = false
+repo = "unsloth/gemma-4-E2B-it-GGUF"
+include = ["*IQ4_XS*.gguf", "*Q5_K_M*.gguf", "*Q6_K.gguf", "*UD-Q4_K_XL*.gguf"]
+
+[[models]]
+name = "gemma4-e4b-unsloth"
+enabled = false
+repo = "unsloth/gemma-4-E4B-it-GGUF"
+include = ["*IQ4_XS*.gguf", "*Q5_K_M*.gguf", "*Q6_K.gguf", "*UD-Q4_K_XL*.gguf"]
+
+[[models]]
+name = "qwen-coder-fim-1.5b"
+enabled = false
+role = "code autocomplete (FIM), base model"
+repo = "ggml-org/Qwen2.5-Coder-1.5B-Q8_0-GGUF"
+include = ["*.gguf"]
+
+[[models]]
+name = "qwen-coder-fim-3b"
+enabled = false
+role = "code autocomplete (FIM), base model"
+repo = "ggml-org/Qwen2.5-Coder-3B-Q8_0-GGUF"
+include = ["*.gguf"]
+
+[[models]]
+name = "qwen-coder-1.5b"
+enabled = false
+role = "code chat (instruct)"
+repo = "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF"
+include = ["*q4_k_m*.gguf", "*q8_0*.gguf"]
+
+[[models]]
+name = "qwen-coder-3b"
+enabled = false
+role = "code chat (instruct)"
+repo = "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF"
+include = ["*q4_k_m*.gguf"]
+
+[[models]]
+name = "qwen-coder-7b"
+enabled = false
+role = "code chat (instruct), exceeds 4 GB of VRAM"
+repo = "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF"
+include = ["*q4_k_m*.gguf"]

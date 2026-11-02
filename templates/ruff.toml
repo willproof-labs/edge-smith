@@ -1,0 +1,14 @@
+# Configuration Ruff à copier à la racine de tes projets Python (ou dans pyproject.toml sous [tool.ruff]).
+line-length = 88
+target-version = "py311"
+
+[lint]
+# E/W : PEP 8   F : erreurs   I : tri des imports   B : bugs courants   UP : syntaxe moderne
+# D : docstrings (remplace pydocstyle, déprécié)   S : règles de sécurité (bandit)
+select = ["E", "W", "F", "I", "B", "UP", "D", "S"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "D"]   # assert et docstrings tolérés dans les tests

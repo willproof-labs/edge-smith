@@ -1,0 +1,23 @@
+// Réglages VS Code à fusionner dans ton settings.json utilisateur (Ctrl+Maj+P > "Preferences: Open User Settings (JSON)").
+{
+  // Aucune télémétrie vers Microsoft ; beaucoup d'extensions respectent aussi ce réglage
+  "telemetry.telemetryLevel": "off",
+  // Mode restreint pour les dossiers non approuvés : pas d'exécution de tâches ni d'extensions actives sur du code inconnu
+  "security.workspace.trust.enabled": true,
+  // Les extensions ont accès à tout : relis les mises à jour avant de les installer
+  "extensions.autoUpdate": false,
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer",
+    "editor.formatOnSave": true
+  },
+  "rust-analyzer.check.command": "clippy"
+}

@@ -1,0 +1,104 @@
+[project]
+name = "edge-smith"
+version = "0.1.0"
+description = "Reproducible, security-first benchmark lab for small language models on edge hardware (CPU, GPU, iGPU)."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.14"
+authors = [{ name = "edge-smith contributors" }]
+# The core stays deliberately small: the standard library does most of the work.
+dependencies = [
+    "huggingface_hub>=0.34,<2",   # model and dataset downloads
+    "psutil>=7,<8",               # CPU, RAM and process memory measurements
+]
+
+[project.scripts]
+edge-smith = "edge_smith.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+    "pytest-cov>=6,<8",
+    "ruff>=0.16,<0.17",
+    "mypy>=2,<3",
+    "types-psutil>=7",
+    "pip-audit>=2.7,<3",
+    "pyyaml>=6,<7",               # used by tests that validate CI and Ansible YAML files
+    "types-PyYAML>=6",
+]
+
+[build-system]
+requires = ["poetry-core>=2.0,<3"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "edge_smith", from = "src" }]
+
+# ---------------------------------------------------------------------------
+# Ruff: formatting and linting (PEP 8, docstrings, security rules)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 99
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle (PEP 8)
+    "F",        # pyflakes (real errors)
+    "I",        # import sorting
+    "B",        # common bugs
+    "UP",       # modern syntax
+    "D",        # docstrings (pydocstyle rules)
+    "S",        # security (bandit rules)
+    "N",        # PEP 8 naming
+    "SIM",      # simplifications
+    "PTH",      # pathlib instead of os.path
+    "RET",      # consistent returns
+    "C90",      # cyclomatic complexity: keeps functions small, no spaghetti
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use plain asserts and short helper functions.
+"tests/**" = ["S101", "D", "S108"]
+# Subprocess calls are the job of these modules; every call uses argument lists, never a shell.
+"src/edge_smith/platforms/**" = ["S603", "S607"]
+"src/edge_smith/process.py" = ["S603"]
+"scripts/**" = ["S603", "S607"]
+
+# ---------------------------------------------------------------------------
+# mypy: strict static type checking of the source code
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+files = ["src", "tests", "scripts"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+# Optional runtime dependencies, imported lazily by their adapters.
+module = ["huggingface_hub", "huggingface_hub.*", "psutil", "yaml"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra --strict-markers"
+markers = [
+    "windows: needs a real Windows host",
+    "hardware: needs a real GPU and llama.cpp engines (never run in CI)",
+]
