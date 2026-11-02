@@ -1,0 +1,38 @@
+# Labels specific to edge-smith, added to the shared labels of the organization:
+#   python -m tools.setup_repository --repo willproof-labs/edge-smith --product \
+#       --labels ../edge-smith/.github/labels.toml      (from a clone of willproof-labs/.github)
+
+[[labels]]
+name = "area:engines"
+color = "c5def5"
+description = "llama.cpp builds, devices, placement"
+
+[[labels]]
+name = "area:benchmarks"
+color = "c5def5"
+description = "Speed, fidelity, sweeps, reports"
+
+[[labels]]
+name = "area:privacy"
+color = "c5def5"
+description = "Alias, redaction, commit guard"
+
+[[labels]]
+name = "area:ci"
+color = "c5def5"
+description = "GitHub Actions, Dependabot, releases"
+
+[[labels]]
+name = "area:deploy"
+color = "c5def5"
+description = "Ansible provisioning and result collection"
+
+[[labels]]
+name = "area:evaluators"
+color = "c5def5"
+description = "Containerised quality evaluators"
+
+[[labels]]
+name = "area:devices"
+color = "c5def5"
+description = "Other devices: macOS, Android, iOS"

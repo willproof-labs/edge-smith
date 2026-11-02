@@ -158,3 +158,11 @@ fp32 build is the default and fp16 can be measured as a separate engine.
 Ansible needs no agent on the machines. Each machine lists its own result files
 (`edge-smith results mine`), so a stale copy of another machine's results is never collected
 over a fresher one.
+
+### D14. Organization conventions, shared rather than copied
+
+Issue forms, the pull request checklist, commit rules and the secret scan come from the
+`willproof-labs/.github` repository, so every product follows the same way of working.
+Its reusable workflows are the only exception to D11: they belong to the organization and
+use only first-party actions themselves. The commit checker is the one file copied, because
+the local git hook must work offline.

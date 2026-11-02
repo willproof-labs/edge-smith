@@ -10,6 +10,26 @@ poetry run edge-smith security install-hook
 poetry run pytest
 ```
 
+`security install-hook` installe deux hooks git : le garde-fou de confidentialité
+(pre-commit) et les conventions de commit de l'organisation (commit-msg).
+
+## Conventions
+
+edge-smith suit les règles de WillProof Labs, décrites dans le
+[CONTRIBUTING](https://github.com/willproof-labs/.github/blob/main/CONTRIBUTING.fr.md) de
+l'organisation :
+
+- toute modification part d'une issue ; les branches s'appellent
+  `type/<numéro>-description` ;
+- les commits suivent Conventional Commits et référencent leur issue (`Refs #12`) ;
+- les pull requests sont fusionnées par rebase uniquement, pour que l'historique « test
+  d'abord » reste visible ;
+- les assistants IA sont déclarés : ce projet est développé avec Claude (Anthropic), et
+  les commits qu'il a co-écrits portent une ligne `Co-Authored-By`.
+
+`scripts/commit_conventions.py` est une copie du vérificateur de l'organisation, utilisée
+par le hook commit-msg ; la CI vérifie les mêmes règles sur chaque pull request.
+
 ## Développement piloté par les tests (TDD)
 
 Chaque changement suit le même cycle :
@@ -73,11 +93,14 @@ dans les deux guides. Modifiez les deux langues dans la même pull request.
 
 - lint et types stricts ;
 - tests sous Linux, Windows et macOS, avec Python 3.11, 3.12 et 3.13 ;
-- `pip-audit` (vulnérabilités connues) et gitleaks (secrets dans tout l'historique) ;
+- `pip-audit` (vulnérabilités connues) ;
+- les workflows partagés de l'organisation : conventions de commit et gitleaks (secrets
+  dans tout l'historique) ;
 - `ansible-playbook --syntax-check` sur chaque playbook.
 
-Les workflows ont un jeton en lecture seule, n'utilisent que des actions officielles et ne
-conservent jamais d'identifiants après le checkout. `tests/test_automation.py` impose ces
+Les workflows ont un jeton en lecture seule, n'utilisent que des actions officielles et les
+workflows réutilisables de l'organisation, et ne conservent jamais d'identifiants après le
+checkout. `tests/test_automation.py` impose ces
 règles.
 
 ## Versions publiées
@@ -105,17 +128,27 @@ reste éteint tant que la variable de dépôt `EDGE_SMITH_SELF_HOSTED` ne vaut p
 
 ## Projet GitHub
 
-Le backlog (étiquettes, jalons par phase, issues) est versionné dans
-`.github/project/backlog.toml`. Le script d'amorçage le crée sur GitHub avec `gh` ; par défaut
-il affiche le plan et ne change rien sans `--apply` :
+La graine du backlog (jalons par phase, issues) est versionnée dans
+`.github/project/backlog.toml`, et les étiquettes propres à edge-smith dans
+`.github/labels.toml`. Les outils de l'organisation les créent sur GitHub, depuis un clone
+de `willproof-labs/.github` ; ils affichent le plan et ne changent rien sans `--apply` :
 
-```powershell
-gh auth login
+```bash
 gh auth refresh -s project
-poetry run python scripts/bootstrap_github_project.py --repo YOUR-ACCOUNT/edge-smith
-poetry run python scripts/bootstrap_github_project.py --repo YOUR-ACCOUNT/edge-smith --apply
+python -m tools.setup_repository --repo willproof-labs/edge-smith --product --labels ../edge-smith/.github/labels.toml --apply
+python -m tools.bootstrap_project --repo willproof-labs/edge-smith --title edge-smith --backlog ../edge-smith/.github/project/backlog.toml --apply
 ```
 
-Il est idempotent : les étiquettes sont mises à jour, les jalons et issues existants (même
-titre) ne sont pas touchés. Les formulaires d'issues et la checklist des pull requests sont
-dans `.github/`.
+Une fois le tableau créé, supprimez la graine dans un commit qui référence l'issue
+d'amorçage : à partir de là, le backlog, ce sont les issues. Les formulaires d'issues et la
+checklist des pull requests viennent de l'organisation.
+
+## Rendre public
+
+edge-smith reste privé jusqu'à une première version qui tourne sur du vrai matériel.
+Ensuite :
+
+- [ ] ajouter le fichier `LICENSE`
+- [ ] protéger `main` : pull requests seulement, vérifications obligatoires
+- [ ] décommenter le bloc de badges des deux README
+- [ ] ajouter edge-smith à la page d'accueil de l'organisation, dans les deux langues

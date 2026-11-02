@@ -10,6 +10,23 @@ poetry run edge-smith security install-hook
 poetry run pytest
 ```
 
+`security install-hook` installs two git hooks: the privacy guard (pre-commit) and the
+commit conventions of the organization (commit-msg).
+
+## Conventions
+
+edge-smith follows the rules of WillProof Labs, described in the organization's
+[CONTRIBUTING](https://github.com/willproof-labs/.github/blob/main/CONTRIBUTING.md):
+
+- every change starts from an issue; branches are named `type/<issue>-description`;
+- commits follow Conventional Commits and reference their issue (`Refs #12`);
+- pull requests are merged with rebase only, so the test-first history stays visible;
+- AI assistants are declared: this project is developed with Claude (Anthropic), and
+  the commits it co-wrote carry a `Co-Authored-By` trailer.
+
+`scripts/commit_conventions.py` is a copy of the organization's checker, used by the
+commit-msg hook; the CI checks the same rules on every pull request.
+
 ## Test-driven development
 
 Every change follows the same cycle:
@@ -69,11 +86,13 @@ guides. Change both languages in the same pull request.
 
 - lint and strict types;
 - tests on Linux, Windows and macOS, with Python 3.11, 3.12 and 3.13;
-- `pip-audit` (known vulnerabilities) and gitleaks (secrets in the whole history);
+- `pip-audit` (known vulnerabilities);
+- the organization's shared workflows: commit conventions and gitleaks (secrets in the
+  whole history);
 - `ansible-playbook --syntax-check` on every playbook.
 
-Workflows have a read-only token, use only first-party actions and never check out
-credentials. `tests/test_automation.py` enforces these rules.
+Workflows have a read-only token, use only first-party actions and the organization's
+reusable workflows, and never check out credentials. `tests/test_automation.py` enforces these rules.
 
 ## Releases
 
@@ -99,16 +118,26 @@ repository variable `EDGE_SMITH_SELF_HOSTED` to `true`.
 
 ## GitHub project
 
-The backlog (labels, milestones per phase, issues) is versioned in
-`.github/project/backlog.toml`. The bootstrap script creates it on GitHub with `gh`; it
-prints the plan by default and changes nothing until `--apply`:
+The seed of the backlog (milestones per phase, issues) is versioned in
+`.github/project/backlog.toml`, and the labels specific to edge-smith in
+`.github/labels.toml`. The organization's tools create them on GitHub, from a clone of
+`willproof-labs/.github`; they print the plan and change nothing until `--apply`:
 
-```powershell
-gh auth login
+```bash
 gh auth refresh -s project
-poetry run python scripts/bootstrap_github_project.py --repo YOUR-ACCOUNT/edge-smith
-poetry run python scripts/bootstrap_github_project.py --repo YOUR-ACCOUNT/edge-smith --apply
+python -m tools.setup_repository --repo willproof-labs/edge-smith --product --labels ../edge-smith/.github/labels.toml --apply
+python -m tools.bootstrap_project --repo willproof-labs/edge-smith --title edge-smith --backlog ../edge-smith/.github/project/backlog.toml --apply
 ```
 
-It is idempotent: labels are updated, existing milestones and issues (same title) are left
-alone. Issue forms and the pull request checklist live in `.github/`.
+Once the board exists, delete the seed in a commit that references the bootstrap issue:
+from then on, issues are the backlog. Issue forms and the pull request checklist come from
+the organization.
+
+## Going public
+
+edge-smith stays private until a first version runs on real hardware. Then:
+
+- [ ] add the `LICENSE` file
+- [ ] protect `main`: pull requests only, checks required
+- [ ] uncomment the badges block of both READMEs
+- [ ] list edge-smith on the organization's home page, in both languages

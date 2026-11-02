@@ -164,3 +164,12 @@ la build fp32 est celle par défaut, la fp16 peut se mesurer comme un moteur à 
 Ansible n'a besoin d'aucun agent sur les machines. Chaque machine liste ses propres fichiers
 de résultats (`edge-smith results mine`) : une copie périmée des résultats d'une autre machine
 n'écrase jamais une plus récente.
+
+### D14. Conventions de l'organisation, partagées plutôt que copiées
+
+Les formulaires d'issues, la checklist des pull requests, les règles de commit et la
+recherche de secrets viennent du dépôt `willproof-labs/.github` : chaque produit suit la
+même façon de travailler. Ses workflows réutilisables sont la seule exception à D11 : ils
+appartiennent à l'organisation et n'utilisent eux-mêmes que des actions officielles. Le
+vérificateur de commits est le seul fichier copié, car le hook git local doit fonctionner
+hors ligne.

@@ -1,96 +1,28 @@
-# Backlog of the GitHub project. Loaded by scripts/bootstrap_github_project.py, which
-# creates labels, milestones, issues and the project board (dry run by default).
-# Issue bodies use Markdown; task lists become progress bars on the board.
-
-[[labels]]
-name = "type:bug"
-color = "d73a4a"
-description = "Something does not work as documented"
-
-[[labels]]
-name = "type:feature"
-color = "a2eeef"
-description = "A new capability"
-
-[[labels]]
-name = "type:experiment"
-color = "5319e7"
-description = "A benchmark question to answer with measurements"
-
-[[labels]]
-name = "type:security"
-color = "b60205"
-description = "Security or privacy hardening"
-
-[[labels]]
-name = "type:docs"
-color = "0075ca"
-description = "Documentation, in English and French"
-
-[[labels]]
-name = "type:chore"
-color = "cfd3d7"
-description = "Maintenance: dependencies, tooling, releases"
-
-[[labels]]
-name = "area:engines"
-color = "c5def5"
-description = "llama.cpp builds, devices, placement"
-
-[[labels]]
-name = "area:benchmarks"
-color = "c5def5"
-description = "Speed, fidelity, sweeps, reports"
-
-[[labels]]
-name = "area:privacy"
-color = "c5def5"
-description = "Alias, redaction, commit guard"
-
-[[labels]]
-name = "area:ci"
-color = "c5def5"
-description = "GitHub Actions, Dependabot, releases"
-
-[[labels]]
-name = "area:deploy"
-color = "c5def5"
-description = "Ansible provisioning and result collection"
-
-[[labels]]
-name = "area:evaluators"
-color = "c5def5"
-description = "Containerised quality evaluators"
-
-[[labels]]
-name = "area:devices"
-color = "c5def5"
-description = "Other devices: macOS, Android, iOS"
-
-[[labels]]
-name = "needs-hardware"
-color = "fbca04"
-description = "Can only be done on a real GPU machine"
-
-[[labels]]
-name = "good first issue"
-color = "7057ff"
-description = "Small and well delimited"
+# Seed of the edge-smith product backlog. Labels are the organization's shared ones plus
+# .github/labels.toml. Create the board once with the organization tools, then delete
+# this file in a commit that references the bootstrap issue: from then on, issues are
+# the backlog.
+#   python -m tools.bootstrap_project --repo willproof-labs/edge-smith --title edge-smith \
+#       --backlog ../edge-smith/.github/project/backlog.toml --apply
 
 [[milestones]]
 title = "Phase 1 - Native core"
 description = "Speed, fidelity and placement sweeps on the lab machine, security and privacy layer, CI/CD."
 
 [[milestones]]
-title = "Phase 2 - MLflow view"
+title = "Phase 2 - Task quality, local programs and energy"
+description = "Measure any local program against task evaluation suites with a quality floor, and the energy it uses."
+
+[[milestones]]
+title = "Phase 3 - MLflow view"
 description = "Browse results in MLflow, served read-only on 127.0.0.1 from an on-demand container."
 
 [[milestones]]
-title = "Phase 3 - Quality evaluators"
+title = "Phase 4 - Quality evaluators"
 description = "lm-evaluation-harness, EvalPlus and BFCL in isolated containers against a local llama-server."
 
 [[milestones]]
-title = "Phase 4 - Assistant and other devices"
+title = "Phase 5 - Assistant and other devices"
 description = "Local coding assistant, macOS, Android (Termux) and iOS measurements."
 
 [[issues]]
@@ -147,7 +79,7 @@ title = "Pin the gitleaks container image by digest"
 milestone = "Phase 1 - Native core"
 labels = ["type:security", "area:ci"]
 body = """
-Check that ghcr.io/gitleaks/gitleaks:v8.28.0 exists and works with `gitleaks git`, then pin it by sha256 digest in ci.yml.
+Check that ghcr.io/gitleaks/gitleaks:v8.28.0 exists and works with `gitleaks git`, then pin it by sha256 digest in the organization's gitleaks workflow (willproof-labs/.github).
 """
 
 [[issues]]
@@ -192,7 +124,7 @@ Once CI is green and the quickstart works on the lab laptop: tag v0.1.0, check t
 
 [[issues]]
 title = "Export results to MLflow"
-milestone = "Phase 2 - MLflow view"
+milestone = "Phase 3 - MLflow view"
 labels = ["type:feature", "area:benchmarks"]
 body = """
 `edge-smith mlflow export`: one MLflow run per result record (params = placement, metrics = speed/fidelity, tags = machine alias, engine). Results files stay the source of truth.
@@ -200,7 +132,7 @@ body = """
 
 [[issues]]
 title = "MLflow view container on 127.0.0.1"
-milestone = "Phase 2 - MLflow view"
+milestone = "Phase 3 - MLflow view"
 labels = ["type:feature", "type:security"]
 body = """
 Docker Compose profile `view`: official MLflow image, bound to 127.0.0.1, store mounted read-only, no Docker socket, started on demand.
@@ -208,7 +140,7 @@ Docker Compose profile `view`: official MLflow image, bound to 127.0.0.1, store 
 
 [[issues]]
 title = "lm-evaluation-harness against the local llama-server"
-milestone = "Phase 3 - Quality evaluators"
+milestone = "Phase 4 - Quality evaluators"
 labels = ["type:feature", "area:evaluators"]
 body = """
 Run lm-eval `local-completions` against LlamaServer (loopback + API key file) for a small task set; redact its output directory; store a RunRecord of kind `quality`.
@@ -216,7 +148,7 @@ Run lm-eval `local-completions` against LlamaServer (loopback + API key file) fo
 
 [[issues]]
 title = "EvalPlus in an isolated sandbox"
-milestone = "Phase 3 - Quality evaluators"
+milestone = "Phase 4 - Quality evaluators"
 labels = ["type:feature", "area:evaluators", "type:security"]
 body = """
 Generated code is untrusted: execute HumanEval+/MBPP+ in a container with no network, read-only root, non-root user, CPU and memory limits.
@@ -224,7 +156,7 @@ Generated code is untrusted: execute HumanEval+/MBPP+ in a container with no net
 
 [[issues]]
 title = "Tool-calling evaluation with BFCL v4 via EvalScope"
-milestone = "Phase 3 - Quality evaluators"
+milestone = "Phase 4 - Quality evaluators"
 labels = ["type:feature", "area:evaluators"]
 body = """
 Measure function-calling quality of the small models through EvalScope's BFCL v4 integration, against the local server.
@@ -232,7 +164,7 @@ Measure function-calling quality of the small models through EvalScope's BFCL v4
 
 [[issues]]
 title = "Compose network for evaluators"
-milestone = "Phase 3 - Quality evaluators"
+milestone = "Phase 4 - Quality evaluators"
 labels = ["type:feature", "type:security", "area:evaluators"]
 body = """
 Evaluator containers on an `internal: true` network with a CUDA llama-server container; nothing reachable from outside the host.
@@ -240,7 +172,7 @@ Evaluator containers on an `internal: true` network with a CUDA llama-server con
 
 [[issues]]
 title = "edge-smith assistant: local coding assistant"
-milestone = "Phase 4 - Assistant and other devices"
+milestone = "Phase 5 - Assistant and other devices"
 labels = ["type:feature"]
 body = """
 Port the PowerShell prototype: FIM model for completion, instruct model for chat, VS Code (Continue) configuration, server on 127.0.0.1 with the API key file.
@@ -248,7 +180,7 @@ Port the PowerShell prototype: FIM model for completion, instruct model for chat
 
 [[issues]]
 title = "macOS (Apple silicon) support"
-milestone = "Phase 4 - Assistant and other devices"
+milestone = "Phase 5 - Assistant and other devices"
 labels = ["type:feature", "area:devices"]
 body = """
 Metal build of llama.cpp, unified-memory placement sweeps, results collected with Ansible.
@@ -256,7 +188,7 @@ Metal build of llama.cpp, unified-memory placement sweeps, results collected wit
 
 [[issues]]
 title = "Android measurements with Termux"
-milestone = "Phase 4 - Assistant and other devices"
+milestone = "Phase 5 - Assistant and other devices"
 labels = ["type:experiment", "area:devices"]
 body = """
 CPU build on an 8 GB Android phone: which models and quantizations fit, speed versus the laptop; results committed under the phone's alias.
@@ -264,8 +196,57 @@ CPU build on an 8 GB Android phone: which models and quantizations fit, speed ve
 
 [[issues]]
 title = "iPhone and iPad measurement protocol"
-milestone = "Phase 4 - Assistant and other devices"
+milestone = "Phase 5 - Assistant and other devices"
 labels = ["type:experiment", "area:devices"]
 body = """
 No terminal on iOS: evaluate llama.cpp-based apps and define how results are recorded in the same format.
+"""
+
+[[issues]]
+title = "Make the repository public"
+milestone = "Phase 1 - Native core"
+labels = ["type:chore", "area:ci"]
+body = """
+When a first version runs on the lab laptop (see the organization's 'Going public' checklist).
+
+- [ ] add the LICENSE file
+- [ ] protect main: pull requests only, checks required
+- [ ] uncomment the badges block of both READMEs
+- [ ] list edge-smith on the organization's home page, in both languages
+"""
+
+[[issues]]
+title = "Local program engine: measure any executable or Python function"
+milestone = "Phase 2 - Task quality, local programs and energy"
+labels = ["type:feature", "area:engines"]
+body = """
+Today edge-smith only measures llama.cpp. Add an engine that runs any local program on a set of inputs (a lexical engine prototype in Python, later a Rust core, an ONNX Runtime model...) and records latency, memory and outputs, so that very different approaches can be compared on the same task.
+
+- [ ] engine interface shared with llama.cpp
+- [ ] subprocess and in-process (Python callable) runners
+- [ ] same placement-free speed and memory records
+"""
+
+[[issues]]
+title = "Task evaluation suites with a quality floor"
+milestone = "Phase 2 - Task quality, local programs and energy"
+labels = ["type:feature", "area:benchmarks"]
+body = """
+Fidelity (KL-divergence against Q8_0) says how far a quantization drifts, not whether the task is done. Add task evaluation suites: a dataset, a scorer (accuracy, F1 per class, format validity) and a quality floor. The report then shows, per device, the cheapest configuration that passes the floor.
+
+- [ ] suite format (TOML + data files) and scorers
+- [ ] first suite: emotion signals (EmoTextToKids, French)
+- [ ] Pareto report filtered by the quality floor
+"""
+
+[[issues]]
+title = "Energy per batch: measure joules for 1,000 inputs"
+milestone = "Phase 2 - Task quality, local programs and energy"
+labels = ["type:feature", "area:benchmarks", "needs-hardware"]
+body = """
+Measured, not claimed: record the energy used for a batch of inputs (1,000 conversations by default) next to speed and quality.
+
+- [ ] NVIDIA power draw via nvidia-smi
+- [ ] CPU package energy where the system exposes it (RAPL on Linux), estimate elsewhere, flagged as such
+- [ ] energy per input in the report
 """

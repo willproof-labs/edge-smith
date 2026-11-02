@@ -2,6 +2,12 @@
 
 *[English version](README.md)*
 
+<!-- Badges : à décommenter quand le dépôt devient public (voir « Rendre public » dans DEVELOPMENT).
+[![CI](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml/badge.svg)](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml)
+![License](https://img.shields.io/github/license/willproof-labs/edge-smith)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
+-->
+
 **Trouver le meilleur petit modèle d'IA que vos appareils peuvent vraiment faire tourner :
 mesuré sur votre propre matériel, pas deviné.**
 

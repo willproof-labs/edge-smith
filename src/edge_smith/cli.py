@@ -186,9 +186,7 @@ def _add_security_commands(subparsers: Any) -> None:
         lambda app, a: app.harden_firewall(a.remove),
     )
     firewall.add_argument("--remove", action="store_true")
-    _command(
-        security, "install-hook", "install the commit guard", lambda app, a: app.install_hook()
-    )
+    _command(security, "install-hook", "install the git hooks", lambda app, a: app.install_hook())
     guard = _command(
         subparsers,
         "guard",

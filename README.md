@@ -2,6 +2,12 @@
 
 *[Version française](README.fr.md)*
 
+<!-- Badges: uncomment once the repository is public (see "Going public" in DEVELOPMENT).
+[![CI](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml/badge.svg)](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml)
+![License](https://img.shields.io/github/license/willproof-labs/edge-smith)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
+-->
+
 **Find the best small AI model your devices can really run: measured on your own hardware,
 not guessed.**
 

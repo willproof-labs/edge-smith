@@ -6,6 +6,11 @@ Thank you for helping. edge-smith stays small on purpose: it builds only what ex
 do not already do, so the first question for any change is "which tool already does part of
 this?".
 
+The rules shared by every WillProof Labs repository (issues, commit and branch names,
+test-driven development, rebase-only merges, Definition of Done) are in the
+[organization's CONTRIBUTING](https://github.com/willproof-labs/.github/blob/main/CONTRIBUTING.md).
+This page adds what is specific to edge-smith.
+
 ## Languages
 
 - Code, comments, docstrings, messages and commit messages: **English**.
@@ -14,10 +19,13 @@ this?".
 
 ## Workflow
 
-1. Open an issue (bug, feature or experiment form) or pick one from the board.
-2. Write the failing test first and commit it (`test: ...`).
-3. Make it pass (`feat: ...` or `fix: ...`), then refactor.
-4. Run the quality gate:
+1. Open an issue (bug, feature or experiment form) or pick one from the board, then
+   create a branch `type/<issue>-description`.
+2. Install the git hooks once: `poetry run edge-smith security install-hook` (privacy guard
+   and commit conventions).
+3. Write the failing test first and commit it (`test: ...`, with `Refs #<issue>`).
+4. Make it pass (`feat: ...` or `fix: ...`), then refactor.
+5. Run the quality gate:
 
 ```powershell
 poetry run ruff check .
@@ -27,9 +35,15 @@ poetry run pytest
 poetry run edge-smith guard --all
 ```
 
-5. Open the pull request and fill in its checklist.
+6. Open the pull request and fill in its checklist.
 
 Details: [docs/en/DEVELOPMENT.md](docs/en/DEVELOPMENT.md).
+
+## Working with AI assistants
+
+edge-smith is developed with Claude (Anthropic). Commits written with an assistant say so
+with a `Co-Authored-By` line, and the pull request checklist asks what was generated and
+how it was checked. A human reviews and owns every change.
 
 ## Sharing results
 

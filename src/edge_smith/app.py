@@ -49,6 +49,7 @@ from edge_smith.results.privacy import MachineIdentity, Redactor, SensitiveTerms
 from edge_smith.results.store import ResultStore
 from edge_smith.security.audit import SecurityAudit, Status
 from edge_smith.security.commit_guard import CommitGuard
+from edge_smith.security.hooks import install_commit_msg_hook
 
 Output = Callable[[str], None]
 
@@ -230,7 +231,7 @@ class EdgeSmith:
         self.platform.restrict_to_owner(key)
         self.out("API key for local servers: private/api.key (owner only)")
         if (self.paths.root / ".git").is_dir():
-            self.out(f"Commit guard installed: {self.guard.install_hook().name}")
+            self._install_hooks()
         return self.hardware()
 
     def hardware(self) -> int:
@@ -502,9 +503,14 @@ class EdgeSmith:
         return 0
 
     def install_hook(self) -> int:
-        """Install the git pre-commit hook that runs the commit guard."""
-        self.out(f"Hook installed: {self.guard.install_hook()}")
+        """Install the git hooks: privacy guard (pre-commit) and conventions (commit-msg)."""
+        self._install_hooks()
         return 0
+
+    def _install_hooks(self) -> None:
+        self.out(f"Commit guard installed: {self.guard.install_hook().name}")
+        hook = install_commit_msg_hook(self.paths.root)
+        self.out(f"Commit conventions installed: {hook.name}")
 
     def run_guard(self, scan_all: bool = False) -> int:
         """Check staged (or all tracked) files for private information."""
