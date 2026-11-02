@@ -69,7 +69,7 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 # Tests use plain asserts and short helper functions.
-"tests/**" = ["S101", "D", "S108"]
+"tests/**" = ["S101", "D", "S104", "S108"]
 # Subprocess calls are the job of these modules; every call uses argument lists, never a shell.
 "src/edge_smith/platforms/**" = ["S603", "S607"]
 "src/edge_smith/process.py" = ["S603"]

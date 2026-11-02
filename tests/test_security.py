@@ -45,7 +45,7 @@ class FakePlatform(Platform):
 
 def git_runner(project: ProjectPaths, staged: dict[str, str], email: str) -> FakeRunner:
     def git(args: Sequence[str]) -> CommandResult:
-        command = list(args[1:])
+        command = list(args[3:]) if args[1] == "-C" else list(args[1:])
         if command[:2] == ["diff", "--cached"]:
             return ok("\0".join(staged))
         if command[0] == "show":

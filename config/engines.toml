@@ -16,24 +16,39 @@ assets.macos = ['^llama-.*bin-macos-arm64\.(zip|tar\.gz)$']
 [engines.cuda]
 enabled = true
 assets.windows = ['^llama-.*bin-win-cuda-13[\d.]*-x64\.zip$', '^cudart-.*win-cuda-13[\d.]*-x64\.zip$']
+assets.linux = [
+    '^llama-.*bin-ubuntu-cuda-13[\d.]*-x64\.tar\.gz$',
+    '^cudart-.*bin-ubuntu-cuda-13[\d.]*-x64\.tar\.gz$',
+]
 
+# For drivers too old for CUDA 13.
 [engines.cuda12]
 enabled = false
 assets.windows = ['^llama-.*bin-win-cuda-12[\d.]*-x64\.zip$', '^cudart-.*win-cuda-12[\d.]*-x64\.zip$']
+assets.linux = [
+    '^llama-.*bin-ubuntu-cuda-12[\d.]*-x64\.tar\.gz$',
+    '^cudart-.*bin-ubuntu-cuda-12[\d.]*-x64\.tar\.gz$',
+]
 
 [engines.vulkan]
 enabled = true
 assets.windows = ['^llama-.*bin-win-vulkan-x64\.zip$']
 assets.linux = ['^llama-.*bin-ubuntu-vulkan-x64\.(zip|tar\.gz)$']
 
+# Intel GPUs (integrated Iris Xe / Arc). On Linux the fp32 build is chosen: the fp16 build
+# is faster but computes in half precision, which the fidelity benchmark would reveal.
 [engines.sycl]
 enabled = true
 assets.windows = ['^llama-.*bin-win-sycl-x64\.zip$']
+assets.linux = ['^llama-.*bin-ubuntu-sycl-fp32-x64\.tar\.gz$']
 
 [engines.openvino]
 enabled = false
 assets.windows = ['^llama-.*bin-win-openvino-[\d.]*-?x64\.zip$']
+assets.linux = ['^llama-.*bin-ubuntu-openvino-[\d.]*-?x64\.tar\.gz$']
 
+# AMD GPUs.
 [engines.rocm]
 enabled = false
 assets.windows = ['^llama-.*bin-win-(rocm|hip)-[\w.-]*x64\.zip$']
+assets.linux = ['^llama-.*bin-ubuntu-rocm-[\d.]*-x64\.tar\.gz$']
