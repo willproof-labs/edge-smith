@@ -9,7 +9,7 @@ authors = [{ name = "edge-smith contributors" }]
 # The core stays deliberately small: the standard library does most of the work.
 dependencies = [
     "huggingface_hub>=0.34,<2",   # model and dataset downloads
-    "psutil>=7,<8",               # CPU, RAM and process memory measurements
+    "psutil>=7.2.2,<8",               # CPU, RAM and process memory measurements
 ]
 
 [project.scripts]
