@@ -162,3 +162,20 @@ def test_macos_hardware_probe_uses_sysctl() -> None:
     assert facts.ram_total_gb == 16.0
     assert facts.machine_model == "Mac14,2"
     assert [gpu.name for gpu in facts.gpus] == ["Apple M2 (integrated)"]
+
+
+ICACLS_PRIVATE = (
+    "C:\\lab\\private\\api.key LAPTOP\\alice:(F)\n"
+    "                          NT AUTHORITY\\SYSTEM:(F)\n"
+    "                          BUILTIN\\Administrateurs:(I)(F)\n\n"
+    "Successfully processed 1 files; Failed processing 0 files\n"
+)
+ICACLS_SHARED = ICACLS_PRIVATE.replace("NT AUTHORITY\\SYSTEM:(F)", "BUILTIN\\Users:(RX)")
+
+
+@pytest.mark.parametrize(("output", "expected"), [(ICACLS_PRIVATE, True), (ICACLS_SHARED, False)])
+def test_windows_owner_only_check_reads_icacls(output: str, expected: bool) -> None:
+    runner = FakeRunner({"icacls": ok(output)})
+    platform = WindowsPlatform(runner, environ={"USERNAME": "alice"})
+
+    assert platform.is_owner_only(Path("C:\\lab\\private\\api.key")) is expected
