@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ from edge_smith.engines.llama_cpp import (
     parse_version,
 )
 from edge_smith.errors import EngineError
+from edge_smith.process import CommandResult
 from tests.conftest import write_file
 from tests.fakes import FakeRunner, ok
 
@@ -167,17 +169,26 @@ def test_missing_tool_is_an_engine_error(tmp_path: Path) -> None:
 
 
 def test_engine_lists_devices_and_version(tmp_path: Path) -> None:
-    runner = FakeRunner(
-        {
-            "llama-bench": ok(DEVICES_OUTPUT),
-            "llama-cli": ok(stderr="version: 6990 (a1b2c3d)\n"),
-        }
-    )
+    def cli(args: Sequence[str]) -> CommandResult:
+        if "--list-devices" in args:
+            return ok(DEVICES_OUTPUT)
+        return ok(stderr="version: 6990 (a1b2c3d)\n")
+
+    runner = FakeRunner({"llama-cli": cli})
     engine = make_engine(tmp_path, runner)
 
     assert [device.name for device in engine.list_devices()] == ["CUDA0", "Vulkan0"]
     assert engine.version() == "b6990"
-    assert runner.calls_to("llama-bench")[0][1:] == ["--list-devices"]
+    assert runner.calls_to("llama-cli")[0][1:] == ["--list-devices"]
+
+
+def test_version_is_unknown_rather_than_an_error_when_llama_cli_is_missing(
+    tmp_path: Path,
+) -> None:
+    directory = tmp_path / "engines" / "cuda"
+    write_file(directory / "llama-bench", b"")
+
+    assert LlamaCppEngine("cuda", directory, FakeRunner()).version_or_unknown() == "unknown"
 
 
 def test_engine_bench_builds_the_command_and_parses_rows(tmp_path: Path) -> None:

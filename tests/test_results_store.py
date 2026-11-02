@@ -81,3 +81,18 @@ def test_sensitive_strings_are_redacted_before_writing(project: ProjectPaths) ->
 def test_unsafe_machine_names_are_refused(project: ProjectPaths) -> None:
     with pytest.raises(PrivacyError):
         make_store(project).append(make_record(machine="../escape"))
+
+
+def test_identifying_keys_are_masked_inside_records_but_not_the_schema(
+    project: ProjectPaths,
+) -> None:
+    # privacy.toml lists "machine" and "hostname" for third-party reports; the record's own
+    # "machine" field holds the alias and must survive.
+    redactor = Redactor(SensitiveTerms([]), redact_keys=frozenset({"machine", "hostname"}))
+    store = ResultStore(project.results_dir, redactor)
+
+    store.append(make_record(placement={"label": "x", "hostname": "box"}))
+
+    record = store.records()[0]
+    assert record.machine == "machine-a1b2c3"
+    assert record.placement["hostname"] == "<redacted>"

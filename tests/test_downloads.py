@@ -12,7 +12,7 @@ import pytest
 from edge_smith.benchmarks.datasets import WIKITEXT_FILE, WikiTextDataset
 from edge_smith.config import ModelCatalog, ModelSpec, SecurityPolicy
 from edge_smith.errors import ForbiddenFormatError, UntrustedSourceError
-from edge_smith.models.downloader import ModelDownloader, Snapshot
+from edge_smith.models.downloader import ModelDownloader, Snapshot, matching_files
 from edge_smith.models.lockfile import ModelLock
 from edge_smith.paths import ProjectPaths
 
@@ -83,6 +83,19 @@ def test_untrusted_publishers_are_refused_unless_allowed(project: ProjectPaths) 
         downloader.download("stranger")
     assert hub.snapshots == []
     assert downloader.download("stranger", allow_untrusted=True)
+
+
+def test_only_files_matching_the_include_patterns_are_listed(tmp_path: Path) -> None:
+    # A file already sitting in the folder (copied by hand) must not be recorded as if it
+    # came from the repository, nor the hub's own cache files.
+    for name in ("gemma-Q4_K_M.gguf", "hand-copied-Q2_K.gguf", ".cache/huggingface/x.gguf"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x")
+
+    files = matching_files(tmp_path, ("*Q4_K_M*.gguf",))
+
+    assert [path.name for path in files] == ["gemma-Q4_K_M.gguf"]
 
 
 def test_unexpected_file_types_are_deleted_and_refused(project: ProjectPaths) -> None:

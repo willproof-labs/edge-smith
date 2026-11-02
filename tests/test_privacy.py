@@ -141,3 +141,15 @@ def test_redaction_is_idempotent_even_when_a_term_equals_its_label() -> None:
     assert once == "<user> logged in"
     assert redactor.text(once) == once
     assert redactor.leaks(once) == []
+
+
+def test_generic_account_and_host_names_are_not_sensitive(project: ProjectPaths) -> None:
+    # Default names identify nobody, and as whole words ("root", "user") they would make
+    # the commit guard refuse ordinary documentation.
+    terms = SensitiveTerms.collect(
+        paths=project, home=HOME, hostname="localhost", environ={"USER": "root"}
+    )
+
+    values = {term.value for term in terms}
+    assert "root" not in values
+    assert "localhost" not in values

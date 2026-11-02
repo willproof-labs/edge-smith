@@ -215,3 +215,25 @@ def test_results_mine_lists_only_this_machines_files(project: ProjectPaths) -> N
 
     assert code == 0
     assert text.splitlines() == [f"hardware/{alias}.json", f"speed/{alias}.jsonl"]
+
+
+def test_a_model_is_hashed_once_per_session(
+    project: ProjectPaths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from edge_smith.models.lockfile import ModelLock
+
+    model = project.models_dir / "m" / "m-Q4_K_M.gguf"
+    model.parent.mkdir(parents=True)
+    model.write_bytes(b"weights")
+    app = make_app(project, Output())
+    app.lock.record(model, "ggml-org/m")
+    calls: list[Path] = []
+    original = ModelLock.verify
+    monkeypatch.setattr(
+        ModelLock, "verify", lambda self, path: calls.append(path) or original(self, path)
+    )
+
+    app.verified_model("m:Q4_K_M")
+    app.verified_model("m:Q4_K_M")
+
+    assert calls == [model]
