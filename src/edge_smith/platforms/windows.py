@@ -39,7 +39,8 @@ _SYSTEM_PRINCIPALS = re.compile(
     r"BUILTIN\\Administrateurs)$",
     re.IGNORECASE,
 )
-_ACE = re.compile(r"^\s*(?:.*?\s)?([^\s:][^:]*):\(")
+# One access entry per line: "<principal>:(<rights>)"; principals may contain spaces.
+_ACE = re.compile(r"^\s*(.+?):\(")
 _RULE_SEPARATOR = re.compile(r"^-{10,}\s*$", re.MULTILINE)
 
 
