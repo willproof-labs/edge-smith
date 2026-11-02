@@ -7,10 +7,10 @@ import json
 import pytest
 
 from edge_smith.errors import PrivacyError
+from edge_smith.paths import ProjectPaths
 from edge_smith.results.privacy import Redactor, SensitiveTerm, SensitiveTerms
 from edge_smith.results.record import RunRecord
 from edge_smith.results.store import ResultStore
-from edge_smith.paths import ProjectPaths
 
 
 def make_record(**overrides: object) -> RunRecord:

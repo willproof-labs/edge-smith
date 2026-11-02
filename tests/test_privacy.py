@@ -131,3 +131,13 @@ def test_redact_directory_cleans_json_and_text_files(tmp_path: Path) -> None:
     }
     assert (tmp_path / "out" / "log.txt").read_text() == "host=<host>\n"
     assert (tmp_path / "out" / "weights.gguf").read_bytes() == b"\x00ALICE-LAPTOP"
+
+
+def test_redaction_is_idempotent_even_when_a_term_equals_its_label() -> None:
+    redactor = Redactor(SensitiveTerms([SensitiveTerm("user", "<user>")]))
+
+    once = redactor.text("user logged in")
+
+    assert once == "<user> logged in"
+    assert redactor.text(once) == once
+    assert redactor.leaks(once) == []
