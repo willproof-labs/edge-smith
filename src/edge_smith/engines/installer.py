@@ -140,8 +140,7 @@ class EngineInstaller:
         specs = self._specs(names)
         release = self._source.get_release(self._catalog.repo, self._catalog.tag)
         return {
-            spec.name: self._install_one(spec, release, force, allow_unverified)
-            for spec in specs
+            spec.name: self._install_one(spec, release, force, allow_unverified) for spec in specs
         }
 
     def _install_one(
@@ -155,8 +154,9 @@ class EngineInstaller:
             return InstallOutcome(spec.name, InstallStatus.UP_TO_DATE, release.tag)
         staging = self._dir / f".staging-{spec.name}"
         try:
-            digests = self._fetch_and_extract(select_assets(release, patterns), staging,
-                                              allow_unverified)  # fmt: skip
+            digests = self._fetch_and_extract(
+                select_assets(release, patterns), staging, allow_unverified
+            )
             shutil.rmtree(target, ignore_errors=True)
             staging.rename(target)
         except (EdgeSmithError, OSError) as error:
@@ -178,7 +178,11 @@ class EngineInstaller:
         downloads.mkdir(parents=True, exist_ok=True)
         digests = {}
         for item in assets:
-            if item.digest is None and self._policy.require_release_digest and not allow_unverified:
+            if (
+                item.digest is None
+                and self._policy.require_release_digest
+                and not allow_unverified
+            ):
                 raise IntegrityError(
                     f"{item.name}: the release publishes no SHA-256 digest; refusing to install "
                     "it (use --allow-unverified only if you trust this release)."

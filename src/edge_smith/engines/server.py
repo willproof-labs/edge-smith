@@ -127,14 +127,18 @@ class LlamaServer:
         """Return the full command line."""
         return [
             str(self._engine.tool("llama-server")),
-            "-m", str(self._model),
-            "--host", LOOPBACK,
-            "--port", str(self._port),
-            "--api-key-file", str(self._key_file),
+            "-m",
+            str(self._model),
+            "--host",
+            LOOPBACK,
+            "--port",
+            str(self._port),
+            "--api-key-file",
+            str(self._key_file),
             "--no-webui",
             *self._placement.common_args(),
             *self._extra,
-        ]  # fmt: skip
+        ]
 
     def __enter__(self) -> LlamaServer:
         """Start the server and wait until it is ready."""

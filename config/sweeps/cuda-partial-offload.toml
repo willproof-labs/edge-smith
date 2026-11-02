@@ -1,0 +1,21 @@
+# How much of the model must sit on the NVIDIA GPU? Partial offload with the CUDA build.
+
+name = "cuda-partial-offload"
+description = "Number of layers on the GPU versus speed, plus flash attention on and off."
+engines = ["cuda"]
+models = ["gemma4-e4b:Q4_K_M"]
+
+[bench]
+prompt = 512
+generate = 128
+reps = 3
+
+[[placements]]
+label = "layers"
+devices = ["CUDA0"]
+n_gpu_layers = [0, 10, 20, 30, 99]
+
+[[placements]]
+label = "flash-attention"
+devices = ["CUDA0"]
+flash_attn = [true, false]

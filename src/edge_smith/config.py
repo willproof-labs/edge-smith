@@ -107,6 +107,10 @@ class TomlTable:
         """Return the field names of the table."""
         return list(self._data)
 
+    def as_dict(self) -> dict[str, Any]:
+        """Return a shallow copy of the raw table."""
+        return dict(self._data)
+
     def has(self, key: str) -> bool:
         """Return True when the field is present."""
         return key in self._data

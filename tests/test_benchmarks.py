@@ -6,6 +6,7 @@ import json
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -40,11 +41,23 @@ class FixedMemoryProbe:
 
 def bench_output(pp: float = 800.0, tg: float = 40.0) -> str:
     rows = [
-        {"build_number": 6990, "model_filename": "m.gguf", "n_prompt": 512, "n_gen": 0,
-         "avg_ts": pp, "stddev_ts": 2.0},
-        {"build_number": 6990, "model_filename": "m.gguf", "n_prompt": 0, "n_gen": 128,
-         "avg_ts": tg, "stddev_ts": 0.5},
-    ]  # fmt: skip
+        {
+            "build_number": 6990,
+            "model_filename": "m.gguf",
+            "n_prompt": 512,
+            "n_gen": 0,
+            "avg_ts": pp,
+            "stddev_ts": 2.0,
+        },
+        {
+            "build_number": 6990,
+            "model_filename": "m.gguf",
+            "n_prompt": 0,
+            "n_gen": 128,
+            "avg_ts": tg,
+            "stddev_ts": 0.5,
+        },
+    ]
     return "\n".join(json.dumps(row) for row in rows)
 
 
@@ -98,8 +111,10 @@ def test_fidelity_compares_a_quantization_to_its_reference(project: ProjectPaths
     def perplexity(args: Sequence[str]) -> CommandResult:
         calls.append(list(args))
         if "--kl-divergence" in args:
-            return ok(stderr="Mean PPL(Q) : 15.1 ± 0.1\nMean    KLD:   0.0218 ±   0.0002\n"
-                             "Same top p: 94.5 ±  0.06 %\n")  # fmt: skip
+            return ok(
+                stderr="Mean PPL(Q) : 15.1 ± 0.1\nMean    KLD:   0.0218 ±   0.0002\n"
+                "Same top p: 94.5 ±  0.06 %\n"
+            )
         Path(args[args.index("--kl-divergence-base") + 1]).write_bytes(b"logits")
         return ok(stderr="Final estimate: PPL = 14.9 +/- 0.1\n")
 
@@ -228,7 +243,7 @@ def test_sweep_runs_every_combination_and_continues_after_failures(
 
 # --- Pareto --------------------------------------------------------------------------------
 def test_pareto_front_keeps_only_non_dominated_points() -> None:
-    points = [
+    points: list[dict[str, Any]] = [
         {"name": "q8", "speed": 30.0, "kld": 0.001},
         {"name": "q4", "speed": 45.0, "kld": 0.020},
         {"name": "q5", "speed": 38.0, "kld": 0.008},

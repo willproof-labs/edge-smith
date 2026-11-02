@@ -117,9 +117,6 @@ class ModelRegistry:
     def _not_found_message(self, ref: ModelReference) -> str:
         present = self.files(ref.name)
         if not present:
-            return (
-                f"Model '{ref.name}' is not downloaded. "
-                f"Run: edge-smith models download {ref.name}"
-            )
+            return f"Model '{ref.name}' is not downloaded. Run: edge-smith models download {ref.name}"
         labels = ", ".join(sorted({quantization_of(p) or p.name for p in present}))
         return f"No '{ref.quantization}' file for '{ref.name}' (available: {labels})"

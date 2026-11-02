@@ -1,0 +1,27 @@
+# EXPERIMENTAL: combine the NVIDIA GPU (CUDA build) with the integrated GPU (Vulkan or SYCL
+# build) through llama.cpp's RPC backend, because no official build contains both.
+#
+# Before running this sweep, start an RPC server from the Vulkan build, on the loopback
+# address only (see docs/en/GUIDE.md, "Combining two backends"):
+#   engines/vulkan/rpc-server -H 127.0.0.1 -p 50052
+# The RPC server exposes its devices to the CUDA build; tensor_split then lists the share of
+# each device (local CUDA0 first, then the remote devices).
+
+name = "cuda-rpc-igpu"
+description = "Experimental: CUDA dGPU plus the iGPU of a Vulkan rpc-server on 127.0.0.1."
+engines = ["cuda"]
+models = ["gemma4-e4b:Q4_K_M"]
+
+[bench]
+prompt = 512
+generate = 128
+reps = 3
+
+[[placements]]
+label = "cuda-only"
+devices = ["CUDA0"]
+
+[[placements]]
+label = "cuda-plus-rpc"
+rpc = ["127.0.0.1:50052"]
+tensor_split = [[3, 1], [2, 1]]

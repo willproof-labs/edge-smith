@@ -120,7 +120,10 @@ class Placement:
             ("-ngl", None if self.n_gpu_layers is None else str(self.n_gpu_layers)),
             ("-sm", self.split_mode),
             ("-mg", None if self.main_gpu is None else str(self.main_gpu)),
-            ("-ts", separator.join(map(_number, self.tensor_split)) if self.tensor_split else None),
+            (
+                "-ts",
+                separator.join(map(_number, self.tensor_split)) if self.tensor_split else None,
+            ),
             ("-ot", rules_separator.join(self.override_tensor) or None),
             ("-ncmoe", None if self.n_cpu_moe is None else str(self.n_cpu_moe)),
             ("-t", None if self.threads is None else str(self.threads)),

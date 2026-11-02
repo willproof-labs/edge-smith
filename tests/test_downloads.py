@@ -53,9 +53,11 @@ class FakeHub:
 
 def make_downloader(project: ProjectPaths, hub: FakeHub) -> ModelDownloader:
     lock = ModelLock(
-        project.model_lock_file, project.models_dir, POLICY.allowed_model_extensions,
+        project.model_lock_file,
+        project.models_dir,
+        POLICY.allowed_model_extensions,
         clock=lambda: date(2026, 11, 2),
-    )  # fmt: skip
+    )
     return ModelDownloader(CATALOG, POLICY, project.models_dir, lock, hub)
 
 

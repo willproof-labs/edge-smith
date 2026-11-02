@@ -29,7 +29,7 @@ def _extract_zip(archive: Path, target: Path) -> None:
     with zipfile.ZipFile(archive) as bundle:
         for member in bundle.infolist():
             _check_member(member.filename, target)
-        bundle.extractall(target)
+        bundle.extractall(target)  # noqa: S202 - every member was checked above
 
 
 def _extract_tar(archive: Path, target: Path) -> None:

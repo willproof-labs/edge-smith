@@ -92,11 +92,19 @@ class WindowsPlatform(Platform):
             for direction in ("in", "out"):
                 result = self._runner.run(
                     [
-                        "netsh", "advfirewall", "firewall", "add", "rule",
-                        f"name={FIREWALL_GROUP}", f"dir={direction}", "action=block",
-                        f"program={executable}", "enable=yes", "profile=any",
+                        "netsh",
+                        "advfirewall",
+                        "firewall",
+                        "add",
+                        "rule",
+                        f"name={FIREWALL_GROUP}",
+                        f"dir={direction}",
+                        "action=block",
+                        f"program={executable}",
+                        "enable=yes",
+                        "profile=any",
                     ]
-                )  # fmt: skip
+                )
                 if not result.ok:
                     raise CommandError(
                         "Could not create the firewall rule; run the command from an "

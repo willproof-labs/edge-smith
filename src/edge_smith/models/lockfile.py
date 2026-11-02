@@ -10,7 +10,6 @@ is meant to be versioned.
 from __future__ import annotations
 
 import json
-import os
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -152,4 +151,4 @@ class ModelLock:
         self._lock_file.parent.mkdir(parents=True, exist_ok=True)
         temporary = self._lock_file.with_suffix(".tmp")
         temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        os.replace(temporary, self._lock_file)  # atomic: never a half-written lock file
+        temporary.replace(self._lock_file)  # atomic: never a half-written lock file
