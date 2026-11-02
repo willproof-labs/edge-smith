@@ -1,0 +1,2 @@
+# Membership of the docker group is equivalent to root access: off by default.
+docker_add_user_to_group: false

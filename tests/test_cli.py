@@ -202,3 +202,16 @@ def test_quickstart_dry_run_lists_the_steps(project: ProjectPaths) -> None:
     assert code == 0
     for step in ("hardware", "engines install", "models download", "bench speed", "report"):
         assert step in text
+
+
+def test_results_mine_lists_only_this_machines_files(project: ProjectPaths) -> None:
+    code, _ = run(project, ["hardware"])
+    alias = next((project.results_dir / "hardware").glob("*.json")).stem
+    (project.results_dir / "speed").mkdir()
+    (project.results_dir / "speed" / f"{alias}.jsonl").write_text("{}\n")
+    (project.results_dir / "speed" / "machine-other.jsonl").write_text("{}\n")
+
+    code, text = run(project, ["results", "mine"])
+
+    assert code == 0
+    assert text.splitlines() == [f"hardware/{alias}.json", f"speed/{alias}.jsonl"]

@@ -1,0 +1,22 @@
+# Copy to hosts.yml (never versioned: it names your machines) and fill in your hosts.
+# Secrets never go here: put them in an ansible-vault file, e.g.
+#   ansible-vault create group_vars/lab_windows/vault.yml
+# and reference them as "{{ vault_windows_password }}".
+all:
+  children:
+    lab_posix: # Linux, WSL and macOS machines, reached over SSH with a key
+      hosts:
+        lab-linux:
+          ansible_host: 192.0.2.10 # documentation address: replace it
+          ansible_user: edge-smith
+    lab_windows: # Windows machines, reached over SSH (OpenSSH server) or WinRM over HTTPS
+      hosts:
+        lab-windows:
+          ansible_host: 192.0.2.20
+          ansible_user: edge-smith
+          ansible_connection: ssh
+          ansible_shell_type: powershell
+          ansible_password: "{{ vault_windows_password }}"
+    evaluators: # machines that also run the containerised quality evaluators (phase 3)
+      hosts:
+        lab-linux:

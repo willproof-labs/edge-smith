@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def project(tmp_path: Path) -> ProjectPaths:
     """Return a temporary project that contains a copy of the real configuration files."""
-    root = tmp_path / "edge-smith"
+    root = tmp_path.resolve() / "edge-smith"  # resolved: macOS temp dirs are symlinks
     shutil.copytree(REPO_ROOT / "config", root / "config")
     (root / "pyproject.toml").write_text("[project]\nname = 'edge-smith'\n", encoding="utf-8")
     for name in ("models", "engines", "datasets", "results", "private"):

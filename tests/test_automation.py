@@ -28,7 +28,7 @@ def load(path: Path) -> Any:
 
 def triggers(workflow: dict[Any, Any]) -> dict[str, Any]:
     # PyYAML reads the key "on" as the boolean True (YAML 1.1).
-    value = workflow.get("on", workflow.get(True))
+    value: Any = workflow.get("on", workflow.get(True))
     return value if isinstance(value, dict) else {name: None for name in value}
 
 

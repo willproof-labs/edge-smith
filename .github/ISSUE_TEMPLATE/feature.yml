@@ -1,0 +1,25 @@
+name: Feature
+description: A new capability / Une nouvelle fonctionnalité
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Problème
+      description: What do you want to measure or do that is not possible today?
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: Existing tools / Outils existants
+      description: >
+        edge-smith only builds what does not exist yet. Which tool already does part of it
+        (llama.cpp, lm-evaluation-harness, EvalPlus, MLflow...)?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal and tests / Proposition et tests
+      description: The first failing test you would write. / Le premier test que vous écririez.

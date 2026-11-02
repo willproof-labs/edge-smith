@@ -161,6 +161,10 @@ def _add_bench_commands(subparsers: Any) -> None:
     )
     sweep.add_argument("file", help="name in config/sweeps/ or path to a TOML file")
     _command(subparsers, "report", "write results/REPORT.md", lambda app, a: app.report())
+    results = subparsers.add_parser("results", help="published results").add_subparsers(
+        required=True
+    )
+    _command(results, "mine", "files measured by this machine", lambda app, a: app.results_mine())
     quick = _command(
         subparsers, "quickstart", "first complete run", lambda app, a: app.quickstart(a.dry_run)
     )

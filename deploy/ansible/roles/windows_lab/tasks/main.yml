@@ -1,0 +1,79 @@
+# Install or update edge-smith on a Windows machine, block engines in the firewall, audit.
+- name: Install Git with winget
+  ansible.windows.win_command:
+    argv: [winget, install, --id, Git.Git, --exact, --silent,
+           --accept-package-agreements, --accept-source-agreements]
+  register: windows_lab_git
+  changed_when: "'Successfully installed' in windows_lab_git.stdout"
+  failed_when: windows_lab_git.rc not in windows_lab_winget_ok_codes
+  when: not edge_smith_update_only
+
+- name: Install Python 3.12 with winget
+  ansible.windows.win_command:
+    argv: [winget, install, --id, Python.Python.3.12, --exact, --silent,
+           --accept-package-agreements, --accept-source-agreements]
+  register: windows_lab_python
+  changed_when: "'Successfully installed' in windows_lab_python.stdout"
+  failed_when: windows_lab_python.rc not in windows_lab_winget_ok_codes
+  when: not edge_smith_update_only
+
+- name: Install pipx and the pinned Poetry version
+  ansible.windows.win_shell: |
+    py -3.12 -m pip install --user --upgrade pipx
+    py -3.12 -m pipx install --force "poetry=={{ edge_smith_poetry_version }}"
+  changed_when: true
+  when: not edge_smith_update_only
+
+- name: Clone the repository
+  ansible.windows.win_command:
+    argv: [git, clone, "{{ edge_smith_repo_url }}", "{{ edge_smith_windows_dir }}"]
+    creates: "{{ edge_smith_windows_dir }}\\.git"
+
+- name: Check out the requested version
+  ansible.windows.win_shell: |
+    git -C "{{ edge_smith_windows_dir }}" fetch --tags origin
+    git -C "{{ edge_smith_windows_dir }}" checkout "{{ edge_smith_version }}"
+    git -C "{{ edge_smith_windows_dir }}" pull --ff-only origin "{{ edge_smith_version }}"
+  changed_when: true
+
+- name: Install the Python environment exactly as pinned in poetry.lock
+  ansible.windows.win_shell: '& "$env:USERPROFILE\.local\bin\poetry.exe" install --no-interaction'
+  args:
+    chdir: "{{ edge_smith_windows_dir }}"
+  changed_when: true
+
+- name: First-time set-up (alias, owner-only API key, commit guard, hardware inventory)
+  ansible.windows.win_shell: '& "$env:USERPROFILE\.local\bin\poetry.exe" run edge-smith init'
+  args:
+    chdir: "{{ edge_smith_windows_dir }}"
+    creates: "{{ edge_smith_windows_dir }}\\private\\machine.toml"
+  when: not edge_smith_update_only
+
+- name: Install the verified llama.cpp engines
+  ansible.windows.win_shell: >-
+    & "$env:USERPROFILE\.local\bin\poetry.exe" run edge-smith engines install
+    {{ edge_smith_engines | join(' ') }}
+  args:
+    chdir: "{{ edge_smith_windows_dir }}"
+  changed_when: true
+
+- name: Block the engines in Windows Firewall (administrator)
+  ansible.windows.win_shell: '& "$env:USERPROFILE\.local\bin\poetry.exe" run edge-smith security harden-firewall'
+  args:
+    chdir: "{{ edge_smith_windows_dir }}"
+  become: true
+  become_method: ansible.builtin.runas
+  become_user: "{{ ansible_user }}"
+  changed_when: true
+
+- name: Security audit (the play fails when a check fails)
+  ansible.windows.win_shell: '& "$env:USERPROFILE\.local\bin\poetry.exe" run edge-smith security audit'
+  args:
+    chdir: "{{ edge_smith_windows_dir }}"
+  register: windows_lab_audit
+  changed_when: false
+  failed_when: windows_lab_audit.rc != 0
+
+- name: Show the audit
+  ansible.builtin.debug:
+    var: windows_lab_audit.stdout_lines

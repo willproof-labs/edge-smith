@@ -1,0 +1,48 @@
+# Install or update edge-smith on a Linux, WSL or macOS machine, then audit it.
+- name: Get the repository at the requested version
+  ansible.builtin.git:
+    repo: "{{ edge_smith_repo_url }}"
+    dest: "{{ edge_smith_dir }}"
+    version: "{{ edge_smith_version }}"
+    update: true
+    force: false # never discard local changes silently
+
+- name: Install the Python environment exactly as pinned in poetry.lock
+  ansible.builtin.command:
+    argv: ["{{ edge_smith_poetry }}", "install", "--no-interaction"]
+    chdir: "{{ edge_smith_dir }}"
+  register: edge_smith_poetry_install
+  changed_when: "'Installing' in edge_smith_poetry_install.stdout"
+
+- name: First-time set-up (alias, owner-only API key, commit guard, hardware inventory)
+  ansible.builtin.command:
+    argv: ["{{ edge_smith_poetry }}", "run", "edge-smith", "init"]
+    chdir: "{{ edge_smith_dir }}"
+    creates: "{{ edge_smith_dir }}/private/machine.toml"
+  when: not edge_smith_update_only
+
+- name: Install the verified llama.cpp engines
+  ansible.builtin.command:
+    argv: "{{ [edge_smith_poetry, 'run', 'edge-smith', 'engines', 'install'] + edge_smith_engines }}"
+    chdir: "{{ edge_smith_dir }}"
+  register: edge_smith_engines_install
+  changed_when: "' installed' in edge_smith_engines_install.stdout"
+
+- name: Download the models (several GB each)
+  ansible.builtin.command:
+    argv: "{{ [edge_smith_poetry, 'run', 'edge-smith', 'models', 'download'] + edge_smith_models }}"
+    chdir: "{{ edge_smith_dir }}"
+  changed_when: true
+  when: edge_smith_download_models and not edge_smith_update_only
+
+- name: Security audit (the play fails when a check fails)
+  ansible.builtin.command:
+    argv: ["{{ edge_smith_poetry }}", "run", "edge-smith", "security", "audit"]
+    chdir: "{{ edge_smith_dir }}"
+  register: edge_smith_audit
+  changed_when: false
+  failed_when: edge_smith_audit.rc != 0
+
+- name: Show the audit
+  ansible.builtin.debug:
+    var: edge_smith_audit.stdout_lines

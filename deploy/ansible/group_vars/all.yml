@@ -1,0 +1,23 @@
+# Shared settings. Override per host in host_vars/<host>.yml when needed.
+
+# Where the repository comes from, and which version to deploy. A tag or commit keeps
+# every machine on exactly the same code (reproducibility); "main" follows the branch.
+edge_smith_repo_url: "https://github.com/YOUR-ACCOUNT/edge-smith.git"
+edge_smith_version: "main"
+
+# Installation directory, relative to the home directory of ansible_user.
+edge_smith_dir_name: "edge-smith"
+
+# Poetry version installed with pipx (same as CI).
+edge_smith_poetry_version: "2.4.3"
+
+# Engines and models installed by the provision playbook; empty lists keep the defaults
+# of config/engines.toml and config/models.toml.
+edge_smith_engines: []
+edge_smith_models: []
+
+# Download the default models during provisioning (several GB per model).
+edge_smith_download_models: false
+
+# Installation directory on Windows machines.
+edge_smith_windows_dir: 'C:\edge-smith'

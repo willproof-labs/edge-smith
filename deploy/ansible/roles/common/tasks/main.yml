@@ -1,0 +1,28 @@
+# Base tools of a Linux, WSL or macOS lab machine: git, Python, pipx and Poetry.
+- name: Install git, Python and pipx (Debian, Ubuntu, WSL)
+  ansible.builtin.apt:
+    name: "{{ common_packages_debian }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  when: ansible_facts.os_family == "Debian"
+
+- name: Install git, Python and pipx (Fedora, RHEL)
+  ansible.builtin.dnf:
+    name: "{{ common_packages_redhat }}"
+    state: present
+  become: true
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Install git, Python and pipx (macOS, Homebrew)
+  community.general.homebrew:
+    name: "{{ common_packages_macos }}"
+    state: present
+  when: ansible_facts.os_family == "Darwin"
+
+- name: Install the pinned Poetry version with pipx
+  community.general.pipx:
+    name: poetry
+    source: "poetry=={{ edge_smith_poetry_version }}"
+    state: install

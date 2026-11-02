@@ -1,0 +1,271 @@
+# Backlog of the GitHub project. Loaded by scripts/bootstrap_github_project.py, which
+# creates labels, milestones, issues and the project board (dry run by default).
+# Issue bodies use Markdown; task lists become progress bars on the board.
+
+[[labels]]
+name = "type:bug"
+color = "d73a4a"
+description = "Something does not work as documented"
+
+[[labels]]
+name = "type:feature"
+color = "a2eeef"
+description = "A new capability"
+
+[[labels]]
+name = "type:experiment"
+color = "5319e7"
+description = "A benchmark question to answer with measurements"
+
+[[labels]]
+name = "type:security"
+color = "b60205"
+description = "Security or privacy hardening"
+
+[[labels]]
+name = "type:docs"
+color = "0075ca"
+description = "Documentation, in English and French"
+
+[[labels]]
+name = "type:chore"
+color = "cfd3d7"
+description = "Maintenance: dependencies, tooling, releases"
+
+[[labels]]
+name = "area:engines"
+color = "c5def5"
+description = "llama.cpp builds, devices, placement"
+
+[[labels]]
+name = "area:benchmarks"
+color = "c5def5"
+description = "Speed, fidelity, sweeps, reports"
+
+[[labels]]
+name = "area:privacy"
+color = "c5def5"
+description = "Alias, redaction, commit guard"
+
+[[labels]]
+name = "area:ci"
+color = "c5def5"
+description = "GitHub Actions, Dependabot, releases"
+
+[[labels]]
+name = "area:deploy"
+color = "c5def5"
+description = "Ansible provisioning and result collection"
+
+[[labels]]
+name = "area:evaluators"
+color = "c5def5"
+description = "Containerised quality evaluators"
+
+[[labels]]
+name = "area:devices"
+color = "c5def5"
+description = "Other devices: macOS, Android, iOS"
+
+[[labels]]
+name = "needs-hardware"
+color = "fbca04"
+description = "Can only be done on a real GPU machine"
+
+[[labels]]
+name = "good first issue"
+color = "7057ff"
+description = "Small and well delimited"
+
+[[milestones]]
+title = "Phase 1 - Native core"
+description = "Speed, fidelity and placement sweeps on the lab machine, security and privacy layer, CI/CD."
+
+[[milestones]]
+title = "Phase 2 - MLflow view"
+description = "Browse results in MLflow, served read-only on 127.0.0.1 from an on-demand container."
+
+[[milestones]]
+title = "Phase 3 - Quality evaluators"
+description = "lm-evaluation-harness, EvalPlus and BFCL in isolated containers against a local llama-server."
+
+[[milestones]]
+title = "Phase 4 - Assistant and other devices"
+description = "Local coding assistant, macOS, Android (Termux) and iOS measurements."
+
+[[issues]]
+title = "Generate and commit poetry.lock"
+milestone = "Phase 1 - Native core"
+labels = ["type:chore", "area:ci"]
+body = """
+CI runs `poetry check --lock` and fails until the lock file exists.
+
+- [ ] `poetry lock` with Poetry 2.x
+- [ ] review the resolved versions
+- [ ] commit poetry.lock
+- [ ] CI is green on the three operating systems
+"""
+
+[[issues]]
+title = "First quickstart on the lab laptop"
+milestone = "Phase 1 - Native core"
+labels = ["type:experiment", "needs-hardware"]
+body = """
+Run `edge-smith init` then `edge-smith quickstart` on the Windows laptop and note every step that fails or surprises.
+
+- [ ] engines install (cpu, cuda, vulkan, sycl)
+- [ ] security harden-firewall (administrator) then security audit is all OK
+- [ ] REPORT.md generated and committed
+"""
+
+[[issues]]
+title = "Map Vulkan and SYCL device numbers to dGPU and iGPU"
+milestone = "Phase 1 - Native core"
+labels = ["type:experiment", "area:engines", "needs-hardware"]
+body = """
+`edge-smith engines devices vulkan` and `... sycl`: which number is the discrete GPU, which is the iGPU? Update config/sweeps/vulkan-gpu-igpu-cpu.toml and document the finding (without identifying details).
+"""
+
+[[issues]]
+title = "Validate the CUDA + RPC iGPU sweep"
+milestone = "Phase 1 - Native core"
+labels = ["type:experiment", "area:engines", "needs-hardware"]
+body = """
+config/sweeps/cuda-rpc-igpu.toml is experimental. Start `rpc-server -H 127.0.0.1` from the Vulkan build, check device naming and how tensor_split applies to RPC devices, then fix the sweep and the guide.
+"""
+
+[[issues]]
+title = "Pin GitHub Actions by commit SHA"
+milestone = "Phase 1 - Native core"
+labels = ["type:security", "area:ci"]
+body = """
+Workflows use first-party actions by major tag. Pin them by full commit SHA (for example with `pinact run`), keep Dependabot updating them, and tighten tests/test_automation.py to require SHAs.
+"""
+
+[[issues]]
+title = "Pin the gitleaks container image by digest"
+milestone = "Phase 1 - Native core"
+labels = ["type:security", "area:ci"]
+body = """
+Check that ghcr.io/gitleaks/gitleaks:v8.28.0 exists and works with `gitleaks git`, then pin it by sha256 digest in ci.yml.
+"""
+
+[[issues]]
+title = "Check the Windows hardware probe on a real machine"
+milestone = "Phase 1 - Native core"
+labels = ["type:bug", "area:privacy", "needs-hardware"]
+body = """
+The CIM PowerShell script was written and tested with canned output only. Run `edge-smith hardware` and check private/hardware-full.json (complete) and results/hardware/<alias>.json (no identifying detail).
+"""
+
+[[issues]]
+title = "Measure VRAM per process instead of system-wide"
+milestone = "Phase 1 - Native core"
+labels = ["type:feature", "area:benchmarks"]
+body = """
+The memory probe samples total VRAM used. Use `nvidia-smi --query-compute-apps=pid,used_memory` filtered on the llama-bench PID for exact numbers; keep the system-wide fallback for other vendors.
+"""
+
+[[issues]]
+title = "Optional hardware smoke tests"
+milestone = "Phase 1 - Native core"
+labels = ["type:feature", "area:ci", "needs-hardware"]
+body = """
+Add tests marked `hardware` that run the real engines on a tiny model (`pytest -m hardware`), never in hosted CI; usable from the self-hosted benchmark workflow.
+"""
+
+[[issues]]
+title = "Test the Ansible playbooks on WSL and Windows"
+milestone = "Phase 1 - Native core"
+labels = ["type:experiment", "area:deploy", "needs-hardware"]
+body = """
+provision, update and collect were only syntax-checked. Run them against WSL on the laptop and against the Windows host itself, fix what breaks, document it.
+"""
+
+[[issues]]
+title = "Release v0.1.0"
+milestone = "Phase 1 - Native core"
+labels = ["type:chore", "area:ci"]
+body = """
+Once CI is green and the quickstart works on the lab laptop: tag v0.1.0, check the release assets, SHA256SUMS and `gh attestation verify`.
+"""
+
+[[issues]]
+title = "Export results to MLflow"
+milestone = "Phase 2 - MLflow view"
+labels = ["type:feature", "area:benchmarks"]
+body = """
+`edge-smith mlflow export`: one MLflow run per result record (params = placement, metrics = speed/fidelity, tags = machine alias, engine). Results files stay the source of truth.
+"""
+
+[[issues]]
+title = "MLflow view container on 127.0.0.1"
+milestone = "Phase 2 - MLflow view"
+labels = ["type:feature", "type:security"]
+body = """
+Docker Compose profile `view`: official MLflow image, bound to 127.0.0.1, store mounted read-only, no Docker socket, started on demand.
+"""
+
+[[issues]]
+title = "lm-evaluation-harness against the local llama-server"
+milestone = "Phase 3 - Quality evaluators"
+labels = ["type:feature", "area:evaluators"]
+body = """
+Run lm-eval `local-completions` against LlamaServer (loopback + API key file) for a small task set; redact its output directory; store a RunRecord of kind `quality`.
+"""
+
+[[issues]]
+title = "EvalPlus in an isolated sandbox"
+milestone = "Phase 3 - Quality evaluators"
+labels = ["type:feature", "area:evaluators", "type:security"]
+body = """
+Generated code is untrusted: execute HumanEval+/MBPP+ in a container with no network, read-only root, non-root user, CPU and memory limits.
+"""
+
+[[issues]]
+title = "Tool-calling evaluation with BFCL v4 via EvalScope"
+milestone = "Phase 3 - Quality evaluators"
+labels = ["type:feature", "area:evaluators"]
+body = """
+Measure function-calling quality of the small models through EvalScope's BFCL v4 integration, against the local server.
+"""
+
+[[issues]]
+title = "Compose network for evaluators"
+milestone = "Phase 3 - Quality evaluators"
+labels = ["type:feature", "type:security", "area:evaluators"]
+body = """
+Evaluator containers on an `internal: true` network with a CUDA llama-server container; nothing reachable from outside the host.
+"""
+
+[[issues]]
+title = "edge-smith assistant: local coding assistant"
+milestone = "Phase 4 - Assistant and other devices"
+labels = ["type:feature"]
+body = """
+Port the PowerShell prototype: FIM model for completion, instruct model for chat, VS Code (Continue) configuration, server on 127.0.0.1 with the API key file.
+"""
+
+[[issues]]
+title = "macOS (Apple silicon) support"
+milestone = "Phase 4 - Assistant and other devices"
+labels = ["type:feature", "area:devices"]
+body = """
+Metal build of llama.cpp, unified-memory placement sweeps, results collected with Ansible.
+"""
+
+[[issues]]
+title = "Android measurements with Termux"
+milestone = "Phase 4 - Assistant and other devices"
+labels = ["type:experiment", "area:devices"]
+body = """
+CPU build on an 8 GB Android phone: which models and quantizations fit, speed versus the laptop; results committed under the phone's alias.
+"""
+
+[[issues]]
+title = "iPhone and iPad measurement protocol"
+milestone = "Phase 4 - Assistant and other devices"
+labels = ["type:experiment", "area:devices"]
+body = """
+No terminal on iOS: evaluate llama.cpp-based apps and define how results are recorded in the same format.
+"""

@@ -27,3 +27,7 @@ results/**/logs/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# --- Ansible: real inventories name your machines --------------------------------
+deploy/ansible/inventory/hosts.yml
+deploy/ansible/**/vault*.yml

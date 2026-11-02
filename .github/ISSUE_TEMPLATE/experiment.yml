@@ -1,0 +1,24 @@
+name: Experiment
+description: A benchmark question to answer / Une question de benchmark à trancher
+labels: ["type:experiment"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      placeholder: Is splitting gemma4-e4b 3:1 between the dGPU and the iGPU faster than ffn-on-CPU?
+    validations:
+      required: true
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Protocol / Protocole
+      description: Sweep file, models, engines, number of repetitions.
+      render: toml
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results / Résultats
+      description: Paste the relevant rows of results/REPORT.md once measured.

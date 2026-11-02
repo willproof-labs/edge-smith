@@ -1,0 +1,18 @@
+# First installation of edge-smith on every lab machine.
+#   ansible-playbook playbooks/provision.yml
+- name: Prepare Linux, WSL and macOS lab machines
+  hosts: lab_posix
+  roles:
+    - common
+    - edge_smith
+
+- name: Container runtime for the quality evaluators (phase 3)
+  hosts: lab_posix:&evaluators
+  become: true
+  roles:
+    - docker
+
+- name: Prepare Windows lab machines
+  hosts: lab_windows
+  roles:
+    - windows_lab

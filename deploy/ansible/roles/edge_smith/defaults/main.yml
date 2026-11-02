@@ -1,0 +1,4 @@
+# Set to true by playbooks/update.yml: skip the one-time steps.
+edge_smith_update_only: false
+edge_smith_dir: "{{ ansible_env.HOME }}/{{ edge_smith_dir_name }}"
+edge_smith_poetry: "{{ ansible_env.HOME }}/.local/bin/poetry"

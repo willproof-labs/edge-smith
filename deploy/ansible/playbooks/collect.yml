@@ -1,0 +1,54 @@
+# Multi-device aggregation: bring back the results each machine measured, then rebuild
+# results/REPORT.md on the control node. Each machine lists only the files named after its
+# own alias ("edge-smith results mine"), so a stale copy of another machine's results is never
+# brought back over a fresher one.
+#   ansible-playbook playbooks/collect.yml
+- name: Fetch results from Linux, WSL and macOS machines
+  hosts: lab_posix
+  gather_facts: true
+  vars:
+    edge_smith_dir: "{{ ansible_env.HOME }}/{{ edge_smith_dir_name }}"
+    local_results: "{{ playbook_dir }}/../../../results"
+  tasks:
+    - name: List the result files measured by this machine
+      ansible.builtin.command:
+        cmd: poetry run edge-smith results mine
+        chdir: "{{ edge_smith_dir }}"
+      register: mine
+      changed_when: false
+
+    - name: Copy them into the control node's results/
+      ansible.builtin.fetch:
+        src: "{{ edge_smith_dir }}/results/{{ item }}"
+        dest: "{{ local_results }}/{{ item }}"
+        flat: true
+      loop: "{{ mine.stdout_lines }}"
+
+- name: Fetch results from Windows machines
+  hosts: lab_windows
+  gather_facts: false
+  tasks:
+    - name: List the result files measured by this machine
+      ansible.windows.win_command:
+        cmd: poetry run edge-smith results mine
+        chdir: "{{ edge_smith_windows_dir }}"
+      register: mine
+      changed_when: false
+
+    - name: Copy them into the control node's results/
+      ansible.builtin.fetch:
+        src: "{{ edge_smith_windows_dir }}/results/{{ item }}"
+        dest: "{{ playbook_dir }}/../../../results/{{ item }}"
+        flat: true
+      loop: "{{ mine.stdout_lines }}"
+
+- name: Rebuild the report on the control node
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Run edge-smith report
+      ansible.builtin.command:
+        cmd: poetry run edge-smith report
+        chdir: "{{ playbook_dir }}/../../.."
+      changed_when: true

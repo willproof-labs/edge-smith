@@ -1,0 +1,15 @@
+# Bring every machine to the same edge-smith version, then audit it.
+#   ansible-playbook playbooks/update.yml -e edge_smith_version=v0.2.0
+- name: Update Linux, WSL and macOS lab machines
+  hosts: lab_posix
+  roles:
+    - role: edge_smith
+      vars:
+        edge_smith_update_only: true
+
+- name: Update Windows lab machines
+  hosts: lab_windows
+  roles:
+    - role: windows_lab
+      vars:
+        edge_smith_update_only: true

@@ -1,0 +1,4 @@
+# Nothing to configure: the role installs what every POSIX lab machine needs.
+common_packages_debian: [git, python3, python3-venv, pipx]
+common_packages_redhat: [git, python3, pipx]
+common_packages_macos: [git, python@3.12, pipx]

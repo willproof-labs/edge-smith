@@ -1,0 +1,51 @@
+# Release: build the package from a version tag, publish checksums and a signed build
+# provenance attestation (SLSA), so anyone can verify where a wheel comes from with:
+#   gh attestation verify edge-smith-<version>-py3-none-any.whl --repo <owner>/edge-smith
+# Nothing is uploaded to PyPI.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  POETRY_VERSION: "2.4.3"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # sign the attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Poetry
+        run: pipx install "poetry==${POETRY_VERSION}"
+      - name: Test before releasing
+        run: |
+          poetry install --with dev --no-interaction
+          poetry run pytest -m "not hardware"
+      - name: Build
+        run: poetry build
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS
+      - name: Build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --title "$TAG" --generate-notes --verify-tag

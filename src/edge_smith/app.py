@@ -405,6 +405,22 @@ class EdgeSmith:
         self.out("Report written: results/REPORT.md")
         return 0
 
+    def results_mine(self) -> int:
+        """Print the result files measured by this machine, relative to ``results/``.
+
+        Used by the Ansible ``collect`` playbook to fetch only each machine's own files.
+        """
+        alias = self.identity.alias
+        results = self.paths.results_dir
+        files = sorted(
+            path.relative_to(results).as_posix()
+            for path in results.rglob(f"{alias}.*")
+            if path.is_file() and path.suffix in {".json", ".jsonl"}
+        )
+        for name in files:
+            self.out(name)
+        return 0
+
     def quickstart(self, dry_run: bool = False) -> int:
         """Run the first complete experiment, step by step."""
         q4, q8 = f"{QUICKSTART_MODEL}:Q4_K_M", f"{QUICKSTART_MODEL}:Q8_0"

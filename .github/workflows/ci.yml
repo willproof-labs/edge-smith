@@ -1,0 +1,119 @@
+# Continuous integration: quality, tests on every OS, security scans, Ansible syntax.
+#
+# Security rules (enforced by tests/test_automation.py):
+# - read-only token by default, no pull_request_target, checkout without credentials;
+# - only first-party actions (actions/*, github/*); every other tool is installed from
+#   PyPI with versions pinned in poetry.lock, or run from a pinned container image.
+# Benchmarks never run here: hosted runners have no GPU and results would mean nothing.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  POETRY_VERSION: "2.4.3"
+  PYTHONUTF8: "1"
+
+jobs:
+  quality:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Poetry
+        run: pipx install "poetry==${POETRY_VERSION}"
+      - name: Check that poetry.lock matches pyproject.toml
+        run: poetry check --lock
+      - name: Install dependencies
+        run: poetry install --with dev --no-interaction
+      - name: Ruff (PEP 8, docstrings, security rules)
+        run: poetry run ruff check .
+      - name: Ruff format
+        run: poetry run ruff format --check .
+      - name: mypy (strict)
+        run: poetry run mypy
+
+  tests:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Poetry
+        run: pipx install "poetry==${{ env.POETRY_VERSION }}"
+      - name: Install dependencies
+        run: poetry install --with dev --no-interaction
+      - name: pytest
+        run: poetry run pytest --cov=edge_smith --cov-report=term-missing -m "not hardware"
+
+  security:
+    name: Security scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # gitleaks scans the whole history
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Poetry
+        run: pipx install "poetry==${POETRY_VERSION}"
+      - name: Install dependencies
+        run: poetry install --with dev --no-interaction
+      - name: pip-audit (known vulnerabilities in dependencies)
+        run: poetry run pip-audit --skip-editable
+      - name: gitleaks (secrets in the git history)
+        # safe.directory: the checkout belongs to another user than the container's.
+        run: >
+          docker run --rm --network none -v "${PWD}:/repo:ro"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*'
+          ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --verbose
+
+  deploy:
+    name: Ansible syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Ansible
+        run: pipx install --include-deps "ansible-core>=2.17,<2.20"
+      - name: Install collections
+        run: ansible-galaxy collection install -r deploy/ansible/requirements.yml
+      - name: Syntax check of every playbook
+        working-directory: deploy/ansible
+        run: |
+          for playbook in playbooks/*.yml; do
+            ansible-playbook --syntax-check -i inventory/hosts.example.yml "$playbook"
+          done

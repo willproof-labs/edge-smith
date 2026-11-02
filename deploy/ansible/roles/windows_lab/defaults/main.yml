@@ -1,0 +1,4 @@
+# Set to true by playbooks/update.yml: skip the one-time steps.
+edge_smith_update_only: false
+# winget exit code meaning "already installed".
+windows_lab_winget_ok_codes: [0, -1978335189]
