@@ -287,7 +287,8 @@ class LlamaCppEngine:
             if found:
                 return min(found, key=lambda path: len(path.parts))
         raise EngineError(
-            f"{tool} not found for engine '{self.name}'. Run: edge-smith engines install {self.name}"
+            f"{tool} not found for engine '{self.name}'. "
+            f"Run: edge-smith engines install {self.name}"
         )
 
     def _run(self, tool: str, args: list[str], timeout: float | None) -> str:

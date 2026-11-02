@@ -29,7 +29,9 @@ def test_discover_walks_up_to_the_project_root(project: ProjectPaths) -> None:
     assert ProjectPaths.discover(start=nested, environ={}).root == project.root
 
 
-def test_discover_prefers_the_edge_smith_home_variable(project: ProjectPaths, tmp_path: Path) -> None:
+def test_discover_prefers_the_edge_smith_home_variable(
+    project: ProjectPaths, tmp_path: Path
+) -> None:
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
 

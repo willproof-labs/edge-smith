@@ -69,7 +69,9 @@ class MarkdownReport:
         )
         lines = ["# edge-smith results", ""]
         if not speed and not fidelity:
-            lines.append("No results yet. Run `edge-smith quickstart` or `edge-smith bench speed`.")
+            lines.append(
+                "No results yet. Run `edge-smith quickstart` or `edge-smith bench speed`."
+            )
             return "\n".join(lines) + "\n"
         lines += self._machines()
         lines += self._speed(speed)

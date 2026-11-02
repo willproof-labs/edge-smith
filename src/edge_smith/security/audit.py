@@ -122,8 +122,8 @@ class SecurityAudit:
         return Finding(
             Status.FAIL,
             name,
-            f"{rules} rules for {len(binaries)} binaries: run 'edge-smith security harden-firewall' "
-            "from an administrator terminal",
+            f"{rules} rules for {len(binaries)} binaries: run "
+            "'edge-smith security harden-firewall' from an administrator terminal",
         )
 
     def _engine_binaries(self) -> list[str]:
@@ -213,7 +213,9 @@ class SecurityAudit:
         name = "API key"
         key = self._paths.private_dir / "api.key"
         if not key.is_file():
-            return Finding(Status.INFO, name, "no local API key yet (created by 'edge-smith init')")
+            return Finding(
+                Status.INFO, name, "no local API key yet (created by 'edge-smith init')"
+            )
         if self._platform.is_owner_only(key):
             return Finding(Status.OK, name, "readable by its owner only")
         return Finding(Status.FAIL, name, "readable by other users: run 'edge-smith init' again")
