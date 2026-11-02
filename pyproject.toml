@@ -40,7 +40,7 @@ packages = [{ include = "edge_smith", from = "src" }]
 [tool.ruff]
 line-length = 99
 target-version = "py311"
-src = ["src", "tests"]
+src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -59,7 +59,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["edge_smith", "tests"]
+known-first-party = ["edge_smith", "scripts", "tests"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
