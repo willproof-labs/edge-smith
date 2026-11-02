@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from edge_smith.config import SAFE_NAME
 from edge_smith.errors import PrivacyError
@@ -42,7 +43,7 @@ class ResultStore:
         for value in (record.kind, record.machine):
             if not SAFE_NAME.match(value):
                 raise PrivacyError(f"Unsafe kind or machine name: {value!r}")
-        line = json.dumps(self._redactor.data(record.to_dict()), ensure_ascii=False)
+        line = json.dumps(self._redact(record), ensure_ascii=False)
         leaks = self._redactor.leaks(line)
         if leaks:  # defensive: redaction above should make this impossible
             raise PrivacyError(f"Record still contains sensitive terms: {', '.join(leaks)}")
@@ -51,6 +52,20 @@ class ResultStore:
         with path.open("a", encoding="utf-8", newline="\n") as stream:
             stream.write(line + "\n")
         return path
+
+    def _redact(self, record: RunRecord) -> dict[str, Any]:
+        """Redact terms everywhere, but mask keys only inside nested content.
+
+        The masked keys of ``privacy.toml`` (``machine``, ``hostname``...) target reports of
+        third-party tools; the record's own top-level fields, such as ``machine`` which
+        holds the alias, are part of the schema and are kept.
+        """
+        return {
+            key: self._redactor.text(value)
+            if isinstance(value, str)
+            else self._redactor.data(value)
+            for key, value in record.to_dict().items()
+        }
 
     def records(self, kind: str | None = None) -> list[RunRecord]:
         """Return every record, from every machine, optionally of one kind only."""

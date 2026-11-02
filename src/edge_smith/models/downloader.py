@@ -8,7 +8,9 @@ fingerprinted in the model lock file together with the exact repository commit.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Protocol
 
@@ -23,6 +25,25 @@ class Snapshot:
 
     revision: str
     files: list[Path]
+
+
+def matching_files(directory: Path, patterns: Iterable[str]) -> list[Path]:
+    """Return the files under ``directory`` whose name matches one of ``patterns``.
+
+    Hidden directories (the hub's ``.cache``) are skipped, and so are files that do not
+    match: a file copied there by hand is never mistaken for a downloaded one.
+    """
+    wanted = tuple(patterns)
+    return sorted(
+        path
+        for path in directory.rglob("*")
+        if path.is_file()
+        and not any(part.startswith(".") for part in path.relative_to(directory).parts)
+        and any(
+            fnmatch(path.relative_to(directory).as_posix(), p) or fnmatch(path.name, p)
+            for p in wanted
+        )
+    )
 
 
 class HubClient(Protocol):
@@ -55,12 +76,7 @@ class HuggingFaceHubClient:
             allow_patterns=list(patterns),
             local_dir=destination,
         )
-        files = [
-            path
-            for path in destination.rglob("*")
-            if path.is_file() and ".cache" not in path.relative_to(destination).parts
-        ]
-        return Snapshot(revision=commit, files=sorted(files))
+        return Snapshot(revision=commit, files=matching_files(destination, patterns))
 
     def download_file(self, repo: str, filename: str, repo_type: str, destination: Path) -> Path:
         """Download a single file."""

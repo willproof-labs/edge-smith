@@ -26,6 +26,28 @@ from edge_smith.paths import ProjectPaths
 #: Terms shorter than this would cause false positives everywhere ("ai", "lab"...).
 MIN_TERM_LENGTH = 3
 REDACTED = "<redacted>"
+#: Default account and host names: they identify nobody, and as whole words they would
+#: make the commit guard refuse ordinary text ("run as root", "the user").
+GENERIC_NAMES = frozenset(
+    {
+        "root",
+        "admin",
+        "administrator",
+        "user",
+        "guest",
+        "dev",
+        "test",
+        "owner",
+        "pi",
+        "ubuntu",
+        "debian",
+        "vagrant",
+        "runner",
+        "codespace",
+        "localhost",
+        "home",
+    }
+)
 _ALIAS_FILE = "machine.toml"
 _TEXT_SUFFIXES = frozenset({".json", ".jsonl", ".txt", ".log", ".csv", ".md", ".yaml", ".yml"})
 
@@ -121,8 +143,11 @@ class SensitiveTerms:
         terms = [
             SensitiveTerm(str(paths.root), "<repo>"),
             SensitiveTerm(str(home), "<home>"),
-            SensitiveTerm(hostname, "<host>"),
-            SensitiveTerm(user, "<user>"),
+            *(
+                SensitiveTerm(value, label)
+                for value, label in ((hostname, "<host>"), (user, "<user>"))
+                if value.lower() not in GENERIC_NAMES
+            ),
             *extra,
             *_deny_list(paths.private_dir / "denylist.txt"),
         ]

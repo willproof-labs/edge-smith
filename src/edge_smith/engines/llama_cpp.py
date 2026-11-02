@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from edge_smith.errors import EngineError
+from edge_smith.errors import EdgeSmithError, EngineError
 from edge_smith.process import CommandRunner
 
 SPLIT_MODES = frozenset({"none", "layer", "row"})
@@ -296,11 +296,18 @@ class LlamaCppEngine:
 
     def list_devices(self) -> list[Device]:
         """Return the devices this build can use."""
-        return parse_devices(self._run("llama-bench", ["--list-devices"], timeout=120))
+        return parse_devices(self._run("llama-cli", ["--list-devices"], timeout=120))
 
     def version(self) -> str:
         """Return the build tag, e.g. ``b6990``."""
         return parse_version(self._run("llama-cli", ["--version"], timeout=60))
+
+    def version_or_unknown(self) -> str:
+        """Return the build tag, or ``unknown`` when it cannot be read."""
+        try:
+            return self.version()
+        except EdgeSmithError:  # tool missing, failing or printing something unexpected
+            return "unknown"
 
     def bench(
         self,

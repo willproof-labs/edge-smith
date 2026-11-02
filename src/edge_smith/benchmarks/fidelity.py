@@ -109,7 +109,7 @@ class FidelityBenchmark:
             day=public_day(self._clock()),
             model=model,
             engine=engine.name,
-            engine_version=engine.version(),
+            engine_version=engine.version_or_unknown(),
             placement={
                 "reference": reference,
                 "dataset": "wikitext-2-raw/wiki.test.raw",

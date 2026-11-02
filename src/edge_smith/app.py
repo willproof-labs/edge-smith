@@ -99,6 +99,7 @@ class EdgeSmith:
         self._hub = hub
         self._release_source = release_source
         self._memory_probe = memory_probe
+        self._verified: set[Path] = set()
 
     @classmethod
     def from_environment(cls) -> EdgeSmith:
@@ -187,6 +188,18 @@ class EdgeSmith:
             for name in self.engine_catalog.engines
             if (self.paths.engines_dir / name).is_dir()
         }
+
+    def verified_model(self, reference: str) -> Path:
+        """Resolve a model reference and check its fingerprint (once per session).
+
+        Hashing gigabytes takes seconds; a sweep or a quick start uses the same file many
+        times, so each file is verified the first time it is used in this process.
+        """
+        path = self.registry.resolve(reference)
+        if path not in self._verified:
+            self.lock.verify(path)
+            self._verified.add(path)
+        return path
 
     def default_engine(self) -> LlamaCppEngine:
         """Return the first installed engine of the catalog (CUDA first when installed)."""
@@ -329,8 +342,7 @@ class EdgeSmith:
         reps: int = 5,
     ) -> int:
         """Measure the speed of one model with one placement."""
-        path = self.registry.resolve(model)
-        self.lock.verify(path)
+        path = self.verified_model(model)
         selected = self.engine(engine) if engine else self.default_engine()
         benchmark = SpeedBenchmark(self.store, self.identity.alias, self._memory(), self.clock)
         record = benchmark.run(
@@ -358,10 +370,8 @@ class EdgeSmith:
         chunks: int | None,
     ) -> int:
         """Compare a quantization with its reference (perplexity and KL-divergence)."""
-        candidate_path = self.registry.resolve(model)
-        reference_path = self.registry.resolve(reference)
-        for path in (candidate_path, reference_path):
-            self.lock.verify(path)
+        candidate_path = self.verified_model(model)
+        reference_path = self.verified_model(reference)
         text = WikiTextDataset(self.paths.datasets_dir, self.hub).prepare()
         benchmark = FidelityBenchmark(
             self.store, self.identity.alias, self.paths.datasets_dir / "kld", self.clock

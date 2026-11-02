@@ -81,7 +81,7 @@ class SpeedBenchmark:
             day=public_day(self._clock()),
             model=model_ref,
             engine=engine.name,
-            engine_version=self._version(engine),
+            engine_version=engine.version_or_unknown(),
             placement={
                 "label": label,
                 **placement.to_dict(),
@@ -93,10 +93,3 @@ class SpeedBenchmark:
         )
         self._store.append(record)
         return record
-
-    @staticmethod
-    def _version(engine: LlamaCppEngine) -> str:
-        try:
-            return engine.version()
-        except EdgeSmithError:
-            return "unknown"

@@ -229,9 +229,12 @@ def test_a_model_is_hashed_once_per_session(
     app.lock.record(model, "ggml-org/m")
     calls: list[Path] = []
     original = ModelLock.verify
-    monkeypatch.setattr(
-        ModelLock, "verify", lambda self, path: calls.append(path) or original(self, path)
-    )
+
+    def counting_verify(self: ModelLock, path: Path) -> object:
+        calls.append(path)
+        return original(self, path)
+
+    monkeypatch.setattr(ModelLock, "verify", counting_verify)
 
     app.verified_model("m:Q4_K_M")
     app.verified_model("m:Q4_K_M")
