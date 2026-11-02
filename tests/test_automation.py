@@ -79,10 +79,27 @@ def test_ci_checks_quality_on_every_os_and_python_version() -> None:
         "mypy",
         "pytest",
         "pip-audit",
-        "gitleaks",
         "ansible-playbook --syntax-check",
     ):
         assert command in commands, command
+
+
+ORG_WORKFLOWS = "willproof-labs/.github/.github/workflows/"
+
+
+def test_ci_calls_the_organization_shared_workflows() -> None:
+    jobs = load(WORKFLOWS / "ci.yml")["jobs"]
+    called = {job.get("uses", "") for job in jobs.values()}
+
+    assert f"{ORG_WORKFLOWS}commit-conventions.yml@main" in called
+    assert f"{ORG_WORKFLOWS}gitleaks.yml@main" in called
+
+
+@pytest.mark.parametrize("path", workflow_files(), ids=lambda p: p.name)
+def test_reusable_workflows_come_only_from_the_organization(path: Path) -> None:
+    for job in load(path)["jobs"].values():
+        if "uses" in job:
+            assert job["uses"].startswith(ORG_WORKFLOWS), job["uses"]
 
 
 def test_release_builds_checksums_and_provenance_from_tags_only() -> None:

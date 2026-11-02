@@ -163,6 +163,8 @@ def test_init_creates_alias_api_key_and_hook(project: ProjectPaths) -> None:
     assert (project.private_dir / "machine.toml").is_file()
     assert len((project.private_dir / "api.key").read_text().strip()) >= 32
     assert (project.root / ".git" / "hooks" / "pre-commit").is_file()
+    commit_msg = project.root / ".git" / "hooks" / "commit-msg"
+    assert "scripts/commit_conventions.py" in commit_msg.read_text(encoding="utf-8")
 
 
 def test_report_is_written_to_the_results_directory(project: ProjectPaths) -> None:
