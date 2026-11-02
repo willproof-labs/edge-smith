@@ -50,3 +50,7 @@ class EngineError(EdgeSmithError):
 
 class PrivacyError(EdgeSmithError):
     """Content about to be published still contains private information."""
+
+
+class CommandError(EdgeSmithError):
+    """An external program failed."""

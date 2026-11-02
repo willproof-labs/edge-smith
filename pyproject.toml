@@ -58,6 +58,9 @@ select = [
     "C90",      # cyclomatic complexity: keeps functions small, no spaghetti
 ]
 
+[tool.ruff.lint.isort]
+known-first-party = ["edge_smith", "tests"]
+
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 

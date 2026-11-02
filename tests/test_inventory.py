@@ -8,7 +8,7 @@ from pathlib import Path
 
 from edge_smith.config import HardwarePublication, PrivacyPolicy
 from edge_smith.hardware.facts import GpuInfo, HardwareFacts, MemoryModule
-from edge_smith.hardware.inventory import HardwareInventory, os_family
+from edge_smith.hardware.inventory import HardwareInventory, load_private_terms, os_family
 from edge_smith.hardware.nvidia import NvidiaSmi
 from tests.fakes import FakeRunner, failed, ok
 
@@ -121,3 +121,13 @@ def test_os_family_drops_editions_and_build_numbers() -> None:
     assert os_family("Microsoft Windows 10 Famille 10.0.19045") == "Windows 10"
     assert os_family("macOS 15.1 (24B83)") == "macOS 15"
     assert os_family("Linux 6.8.0-45-generic") == "Linux"
+
+
+def test_private_terms_can_be_reloaded_from_a_saved_inventory(tmp_path: Path) -> None:
+    path = tmp_path / "hardware-full.json"
+    make_inventory(None).collect().save_private(path)
+
+    labels = {term.label for term in load_private_terms(path)}
+
+    assert labels == {"<machine-model>", "<serial>", "<ram-part>"}
+    assert load_private_terms(tmp_path / "missing.json") == []
