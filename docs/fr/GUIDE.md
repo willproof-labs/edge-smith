@@ -1,0 +1,258 @@
+# Guide d'edge-smith
+
+*[English version](../en/GUIDE.md)*
+
+Ce guide vous mène d'une machine vierge à un rapport qui compare la vitesse et la fidélité
+de petits modèles de langage sur votre CPU, votre GPU dédié et votre GPU intégré. Toutes les
+commandes se lancent depuis la racine du dépôt. Rien ne quitte votre machine, à part les
+téléchargements de llama.cpp et des modèles, tous deux vérifiés.
+
+## 1. Ce qu'il faut
+
+- Windows 10/11, Linux (ou WSL) ou macOS.
+- Python 3.11 à 3.13 (3.12 recommandé), [Poetry](https://python-poetry.org/) 2.x et git.
+- Des pilotes graphiques à jour. NVIDIA : le pilote suffit, llama.cpp fournit son runtime
+  CUDA. Intel et AMD : le pilote graphique du constructeur (il fournit Vulkan).
+- Environ 30 Go d'espace disque libre pour commencer, 80 Go pour être à l'aise (section 14).
+
+## 2. Installation
+
+```powershell
+git clone https://github.com/YOUR-ACCOUNT/edge-smith.git
+cd edge-smith
+poetry lock
+poetry install
+poetry run edge-smith --version
+```
+
+`poetry lock` ne sert qu'une fois, pour créer `poetry.lock` ; committez ce fichier pour que
+chaque machine et la CI installent exactement les mêmes versions.
+
+## 3. Première configuration
+
+```powershell
+poetry run edge-smith init
+```
+
+`edge-smith init` fait quatre choses :
+
+1. crée un **alias de machine** aléatoire (`private/machine.toml`), publié à la place du vrai
+   nom de la machine ; vous pouvez le renommer, par exemple `portable-lab` ;
+2. crée une **clé d'API** pour les serveurs locaux (`private/api.key`), lisible par vous seul ;
+3. installe le **garde-fou de commit**, un hook git qui refuse tout commit contenant une
+   information privée (nom de machine, nom d'utilisateur, chemins, numéros de série...) ;
+4. lance `edge-smith hardware` : l'inventaire complet va dans `private/hardware-full.json`
+   (jamais versionné), un résumé limité par `config/privacy.toml` va dans
+   `results/hardware/<alias>.json`.
+
+Relancez `edge-smith hardware` après avoir changé un composant ou un pilote.
+
+## 4. Moteurs
+
+Un moteur est une build officielle de llama.cpp pour un backend. Chacun voit des
+périphériques différents :
+
+| Moteur | Voit | Usage typique |
+|---|---|---|
+| `cpu` | le processeur | référence, et machines sans GPU utilisable |
+| `cuda` | les GPU NVIDIA | le plus rapide sur une carte NVIDIA |
+| `vulkan` | tous les GPU, dédiés et intégrés, de toute marque | combiner un GPU dédié et un iGPU |
+| `sycl` | les GPU Intel | l'iGPU Intel avec la pile d'Intel |
+| `openvino`, `rocm` | GPU/NPU Intel, GPU AMD | désactivés par défaut |
+
+```powershell
+poetry run edge-smith engines list
+poetry run edge-smith engines install
+poetry run edge-smith engines devices vulkan
+```
+
+`engines install` télécharge les builds listées dans `config/engines.toml` pour votre
+système, vérifie chaque archive avec l'empreinte SHA-256 publiée par GitHub et ne l'installe
+que si tout correspond. `engines devices` affiche les noms que llama.cpp donne à vos
+périphériques (`CUDA0`, `Vulkan0`, `Vulkan1`...) : ils servent à placer les modèles.
+
+Sous Windows, bloquez ensuite les moteurs dans le pare-feu, depuis un terminal
+**administrateur** :
+
+```powershell
+poetry run edge-smith security harden-firewall
+```
+
+## 5. Modèles et données
+
+```powershell
+poetry run edge-smith models download gemma4-e2b
+poetry run edge-smith models list
+poetry run edge-smith models verify
+poetry run edge-smith datasets prepare
+```
+
+Les modèles sont listés dans `config/models.toml` et désignés par `nom:QUANTIFICATION`, par
+exemple `gemma4-e2b:Q4_K_M`. Seuls les fichiers GGUF d'éditeurs de confiance
+(`config/security.toml`) sont acceptés ; l'empreinte de chaque fichier est enregistrée dans
+`config/models.lock.json` et vérifiée avant chaque benchmark. `datasets prepare` télécharge
+WikiText-2, le texte qu'utilise llama.cpp pour ses propres mesures de perplexité.
+
+## 6. Démarrage rapide
+
+```powershell
+poetry run edge-smith quickstart --dry-run
+poetry run edge-smith quickstart
+```
+
+Le démarrage rapide enchaîne les étapes précédentes, mesure la vitesse de
+`gemma4-e2b:Q4_K_M` avec chaque moteur installé, compare sa fidélité à `gemma4-e2b:Q8_0` et
+écrit le rapport. Si une étape échoue, corrigez puis relancez la commande affichée.
+
+## 7. Mesurer la vitesse
+
+```powershell
+poetry run edge-smith bench speed gemma4-e2b:Q4_K_M --engine cuda
+poetry run edge-smith bench speed gemma4-e2b:Q4_K_M --engine vulkan --devices Vulkan0,Vulkan1 --tensor-split 3,1
+poetry run edge-smith bench speed gemma4-e2b:Q4_K_M --cpu-only --threads 8
+```
+
+`bench speed` lance `llama-bench` et enregistre la vitesse de traitement du prompt (tokens lus
+par seconde), la vitesse de génération (tokens écrits par seconde) et le pic de mémoire. Les
+options de placement décident où tourne le modèle :
+
+| Option | Signification |
+|---|---|
+| `--devices CUDA0,Vulkan0` | périphériques utilisés ; `none` signifie CPU seul |
+| `--ngl 20` | nombre de couches sur les GPU (par défaut : toutes) |
+| `--tensor-split 3,1` | part du modèle par périphérique |
+| `--split-mode layer` | découpe par couches (`layer`), par lignes (`row`) ou aucune (`none`) |
+| `--override-tensor 'ffn_.*=CPU'` | garder certains tenseurs sur un périphérique donné (répétable) |
+| `--n-cpu-moe 8` | couches « mixture of experts » dont les experts restent en RAM |
+| `--threads 8` | threads CPU |
+| `--flash-attn on` | flash attention activée ou non |
+| `--rpc 127.0.0.1:50052` | périphériques exposés par un `rpc-server` |
+| `--cpu-only` | tout sur le CPU |
+
+Une mesure qui échoue, par exemple parce que le modèle ne tient pas en VRAM, est aussi
+enregistrée : savoir ce qui ne tient pas est un résultat.
+
+## 8. Mesurer la fidélité
+
+```powershell
+poetry run edge-smith bench fidelity gemma4-e2b:Q4_K_M --reference gemma4-e2b:Q8_0
+```
+
+La quantification rend un modèle plus petit et plus rapide, et un peu différent.
+`bench fidelity` mesure à quel point, avec `llama-perplexity` :
+
+- **PPL** (perplexité) : à quel point WikiText-2 surprend le modèle ; plus bas est mieux, mais
+  deux modèles peuvent avoir la même perplexité et répondre différemment ;
+- **KLD moyenne** (divergence de Kullback-Leibler) : l'écart, token après token, entre les
+  probabilités du modèle et celles de la référence ; 0 signifie identique, c'est la mesure la
+  plus sensible ;
+- **même token en tête** : la fréquence à laquelle les deux modèles choisiraient le même
+  token suivant.
+
+Les logits de référence sont calculés une fois et mis en cache dans `datasets/kld/`. Ils sont
+volumineux (environ la taille du vocabulaire fois 2 octets par token évalué) : la valeur par
+défaut de 20 blocs de 512 tokens les limite à environ 3 Go pour un vocabulaire de 262 000
+tokens. Augmentez `--chunks` pour des marges d'erreur plus serrées.
+
+La fidélité ne dépend pas du périphérique : mesurez-la une fois, sur la machine la plus
+pratique.
+
+## 9. Balayages de placement
+
+```powershell
+poetry run edge-smith sweep vulkan-gpu-igpu-cpu
+```
+
+Un balayage mesure de nombreux placements d'un coup. C'est un fichier TOML dans
+`config/sweeps/` ; toute option donnée sous forme de liste de valeurs produit une mesure
+par valeur :
+
+```toml
+name = "vulkan-gpu-igpu-cpu"
+engines = ["vulkan"]
+models = ["gemma4-e2b:Q4_K_M"]
+
+[[placements]]
+label = "split"
+devices = ["Vulkan0", "Vulkan1"]
+tensor_split = [[3, 1], [2, 1], [1, 1]]
+```
+
+Trois balayages sont fournis : `vulkan-gpu-igpu-cpu` (GPU dédié, iGPU, CPU et répartitions),
+`cuda-partial-offload` (combien de couches doivent être sur le GPU NVIDIA) et `cuda-rpc-igpu`
+(expérimental, section suivante). Adaptez les noms de périphériques à la sortie de
+`edge-smith engines devices`.
+
+### Combiner deux backends (CUDA et l'iGPU)
+
+Aucune build officielle ne contient à la fois CUDA et un backend Intel. Le backend RPC de
+llama.cpp fait le pont : un `rpc-server` de la build Vulkan expose l'iGPU, et la build CUDA
+l'utilise comme périphérique supplémentaire. Lancez le serveur sur l'adresse locale
+uniquement, dans un second terminal :
+
+```powershell
+engines/vulkan/rpc-server -H 127.0.0.1 -p 50052
+poetry run edge-smith sweep cuda-rpc-igpu
+```
+
+Cette voie est expérimentale : vérifiez la liste des périphériques affichée par la build
+CUDA, et gardez en tête que le lien RPC ajoute de la latence.
+
+## 10. Rapports et résultats
+
+```powershell
+poetry run edge-smith report
+poetry run edge-smith results mine
+```
+
+Les résultats sont rangés dans `results/<type>/<alias>.jsonl`, une ligne par mesure et un
+fichier par machine : plusieurs machines peuvent committer leurs résultats sans conflit.
+`edge-smith report` reconstruit `results/REPORT.md` : vitesse par machine, fidélité par
+quantification, et le **compromis vitesse / fidélité**, où les lignes marquées ★ forment le
+front de Pareto (rien d'autre n'est à la fois plus rapide et plus proche de la référence).
+`results mine` liste les fichiers mesurés par cette machine ; le playbook Ansible `collect`
+s'en sert ([DEPLOYMENT.md](DEPLOYMENT.md)).
+
+## 11. Contrôles de sécurité
+
+```powershell
+poetry run edge-smith security audit
+poetry run edge-smith security audit --deep
+poetry run edge-smith guard --all
+poetry run edge-smith security install-hook
+```
+
+L'audit ne modifie rien ; chaque ligne dit quoi corriger. `--deep` recalcule aussi
+l'empreinte de chaque modèle. `guard --all` cherche des informations privées dans tous les
+fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaque contrôle.
+
+## 12. Bien mesurer
+
+- Branchez le chargeur et choisissez le mode d'alimentation « meilleures performances ».
+- Fermez les applications lourdes : la mémoire est mesurée pour tout le système.
+- Répétez chaque mesure au moins trois fois (`-r 3`, 5 par défaut) et regardez l'écart-type
+  dans le fichier de résultats.
+- Un portable ralentit quand il chauffe : laissez-le refroidir entre deux longs balayages.
+
+## 13. Dépannage
+
+| Symptôme | Cause probable et solution |
+|---|---|
+| `error: ... is not downloaded` | lancez `edge-smith models download <nom>` |
+| `no fingerprint in models.lock.json` | le fichier a été copié à la main : téléchargez-le avec edge-smith |
+| `the release publishes no SHA-256 digest` | ancienne release : choisissez un `tag` récent dans `engines.toml` |
+| `failed: ... out of memory` | baissez `--ngl`, utilisez `--override-tensor` ou une quantification plus petite |
+| un GPU manque dans `engines devices` | mettez à jour le pilote graphique ; essayez le moteur `vulkan` |
+| le commit est refusé | le garde-fou a trouvé une information privée : corrigez le fichier, ne le contournez pas |
+
+## 14. Espace disque
+
+| Quoi | Taille |
+|---|---|
+| Moteurs (quatre backends) | environ 2 Go |
+| Un petit modèle en deux quantifications | 5 à 8 Go |
+| WikiText-2 | 1 Mo |
+| Logits de référence par modèle de référence | environ 3 Go avec les blocs par défaut |
+
+Les modèles peuvent être sur un SSD externe : `models/` peut être un lien (lien symbolique ou
+jonction) vers un dossier de ce disque.
