@@ -23,10 +23,10 @@ jobs:
       id-token: write # sign the attestation
       attestations: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Poetry
@@ -41,7 +41,7 @@ jobs:
         working-directory: dist
         run: sha256sum * > SHA256SUMS
       - name: Build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/*
       - name: GitHub release

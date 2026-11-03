@@ -23,7 +23,7 @@ jobs:
     runs-on: [self-hosted, edge-smith]
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install dependencies
@@ -36,7 +36,7 @@ jobs:
         run: poetry run edge-smith sweep "$SWEEP"
       - name: Check results for private information
         run: poetry run edge-smith guard --all
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: results-${{ github.run_id }}
           path: results/
