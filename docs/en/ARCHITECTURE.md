@@ -26,8 +26,9 @@
 | Devices and backends | official llama.cpp builds | verified installer, device listing |
 | Downloads | `huggingface_hub` | trusted publishers, GGUF only, fingerprint lock |
 | Placement experiments | llama.cpp options (`-dev`, `-ts`, `-ot`, `--rpc`...) | declarative TOML sweeps |
-| Quality evaluations (phase 3) | lm-evaluation-harness, EvalPlus, BFCL via EvalScope | sandboxed containers, redaction |
-| Browsing results (phase 2) | MLflow | read-only export |
+| Local programs (phase 2) | the program's own code | line protocol, Python host, per-process memory, fingerprints |
+| Quality evaluations (phase 4) | lm-evaluation-harness, EvalPlus, BFCL via EvalScope | sandboxed containers, redaction |
+| Browsing results (phase 3) | MLflow | read-only export |
 | Provisioning | Ansible, GitHub Actions | roles, playbooks, workflows |
 
 ## Module map
@@ -41,7 +42,8 @@ src/edge_smith/
   models/     registry.py  lockfile.py  downloader.py
   benchmarks/ datasets.py  memory.py  speed.py  fidelity.py  placement.py  pareto.py
   results/    record.py  store.py  privacy.py
-  security/   audit.py  commit_guard.py
+  programs/   spec.py  session.py  host.py  lock.py  bench.py
+  security/   audit.py  commit_guard.py  hooks.py
   report/     markdown.py
 ```
 
@@ -57,6 +59,7 @@ src/edge_smith/
 | `models` | resolve `name:QUANT`, fingerprint files, download from trusted publishers |
 | `benchmarks` | speed, fidelity, sweeps, Pareto fronts |
 | `results` | records, JSON Lines storage, redaction |
+| `programs` | local programs: declaration, line protocol, standalone Python host, fingerprints, speed and memory |
 | `security` | read-only audit, commit guard |
 | `report` | Markdown report from the result files |
 
@@ -71,14 +74,14 @@ flowchart LR
   records --> redactor[Redactor]
   redactor --> store[results/kind/alias.jsonl]
   store --> report[results/REPORT.md]
-  store --> mlflow[MLflow view, phase 2]
+  store --> mlflow[MLflow view, phase 3]
 ```
 
 ## Native core and containers
 
 The core runs **natively**: placement experiments need every device, and on Windows a
 container cannot reach the Intel integrated GPU. Containers are kept for what does not
-depend on the device and benefits from isolation (phase 3): quality evaluators, a CUDA
+depend on the device and benefits from isolation (phase 4): quality evaluators, a CUDA
 llama-server for them, and the MLflow view. They run on an internal network, the MLflow view
 is bound to 127.0.0.1, and no container receives the Docker socket.
 
@@ -166,3 +169,13 @@ Issue forms, the pull request checklist, commit rules and the secret scan come f
 Its reusable workflows are the only exception to D11: they belong to the organization and
 use only first-party actions themselves. The commit checker is the one file copied, because
 the local git hook must work offline.
+
+### D15. Local programs speak one JSON line per input
+
+Any program can be measured if it reads one JSON value per line and answers with one per
+line: no plug-in API, no dependency on edge-smith, any language. The program stays running
+for the whole batch, so start-up is paid once and reported apart from the steady state.
+A Python function is served by a standalone, standard-library-only host script in its own
+process: memory is measured per process tree, a crash never stops edge-smith, and the
+function may live in another virtual environment. Program files are fingerprinted on first
+use, like models (D10); the lock stays in `private/` because it names local paths.

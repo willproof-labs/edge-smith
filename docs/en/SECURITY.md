@@ -17,7 +17,8 @@ untrusted content, and so is everything it produces.
 | Model modified after download | SHA-256, size, source commit and day recorded on first download in `config/models.lock.json` (versioned), checked before every benchmark and by `security audit --deep` | `models/lockfile.py` |
 | Server reachable from the network | `llama-server` always bound to 127.0.0.1; Windows Firewall rules block every engine binary in and out; the audit reports any watched port listening elsewhere | `engines/server.py`, `security/audit.py` |
 | Another local program using your server | random API key in an owner-only file, passed with `--api-key-file`, never on the command line | `app.py` (`init`) |
-| Executed generated code (phase 3) | EvalPlus in a container with no network, read-only root, non-root user, CPU and memory limits | backlog |
+| Local program modified or leaking secrets | started without a shell, with a minimal environment (no tokens or keys) and time limits; its files are fingerprinted on first use and refused when they change, until `programs trust` | `programs/` |
+| Executed generated code (phase 4) | EvalPlus in a container with no network, read-only root, non-root user, CPU and memory limits | backlog |
 | Container escape or takeover | no container gets the Docker socket; the Docker TCP API (2375) is reported as a failure; evaluators on an internal network | `security/audit.py`, Ansible `docker` role |
 | Compromised or vulnerable Python package | `poetry.lock` pins versions and hashes; `pip-audit` and Dependabot in CI | `.github/` |
 | Secrets in the repository | gitleaks in CI over the whole history; Ruff security rules (`S`) | `.github/workflows/ci.yml` |

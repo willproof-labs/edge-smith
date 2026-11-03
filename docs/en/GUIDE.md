@@ -190,7 +190,48 @@ poetry run edge-smith sweep cuda-rpc-igpu
 This path is experimental: check the device list printed by the CUDA build, and keep in
 mind that the RPC link adds latency.
 
-## 10. Reports and results
+## 10. Measuring local programs
+
+```powershell
+poetry run edge-smith programs list
+poetry run edge-smith bench program word-stats --inputs examples/programs/sentences.jsonl
+poetry run edge-smith programs trust word-stats
+```
+
+Any local program can be measured like an engine: a rule-based engine, a spaCy pipeline, a
+small ONNX classifier... Declare it in `config/programs.toml`, either as an executable or as
+a Python function:
+
+```toml
+[[programs]]
+name = "word-stats"
+kind = "python"
+target = "word_stats:analyse"
+path = "examples/programs"
+fingerprint = ["examples/programs/word_stats.py"]
+```
+
+The program reads **one JSON value per line** on its standard input and answers with **one
+JSON value per line**, flushing each answer. A Python function receives the decoded value
+and returns a JSON-serialisable one; edge-smith serves it in a separate process, so a crash
+never stops edge-smith and its memory is measured on its own. `python = "..."` runs it with
+another interpreter, for instance the program's own virtual environment.
+
+`bench program` sends every line of the inputs file (`--limit N` keeps the first N) and
+measures:
+
+- the **first answer**, start-up included (loading a model, a dictionary...);
+- the **latency** of the following answers (p50 and p95) and their **throughput**;
+- the **peak memory** of the program's own processes, not of the whole system.
+
+The program runs without a shell, with a minimal environment (no tokens or keys) and a
+time limit (`startup_timeout_s`, `timeout_s`). The files listed in `fingerprint` are
+recorded on first use; if they change, the program is refused until
+`edge-smith programs trust <name>` accepts the new version, so results of two versions are
+never mixed silently. Keep paths relative in this versioned file: absolute paths can name
+you or your machine.
+
+## 11. Reports and results
 
 ```powershell
 poetry run edge-smith report
@@ -200,12 +241,12 @@ poetry run edge-smith results mine
 Results are stored in `results/<kind>/<alias>.jsonl`, one line per measurement and one file
 per machine, so several machines can commit their results without conflicts.
 `edge-smith report` rebuilds `results/REPORT.md`: speed per machine, fidelity per
-quantization, and the **speed / fidelity trade-off**, where the rows marked ★ form the
+quantization, local programs, and the **speed / fidelity trade-off**, where the rows marked ★ form the
 Pareto front (nothing else is both faster and closer to the reference). `results mine`
 lists the files measured by this machine; the Ansible `collect` playbook uses it
 ([DEPLOYMENT.md](DEPLOYMENT.md)).
 
-## 11. Security checks
+## 12. Security checks
 
 ```powershell
 poetry run edge-smith security audit
@@ -218,15 +259,16 @@ The audit changes nothing; each line says what to fix. `--deep` also re-hashes e
 `guard --all` searches every versioned file for private information. See
 [SECURITY.md](SECURITY.md) for what each check protects against.
 
-## 12. Measuring well
+## 13. Measuring well
 
 - Plug the charger in and choose the best-performance power mode.
-- Close heavy applications: memory is measured system-wide.
+- Close heavy applications: engine memory is measured system-wide (local programs are
+  measured process by process).
 - Run each measurement at least three times (`-r 3`, the default is 5) and look at the
   standard deviation in the result file.
 - Laptops slow down when hot: let the machine cool between long sweeps.
 
-## 13. Troubleshooting
+## 14. Troubleshooting
 
 | Symptom | Likely cause and fix |
 |---|---|
@@ -237,7 +279,7 @@ The audit changes nothing; each line says what to fix. `--deep` also re-hashes e
 | a GPU is missing from `engines devices` | update the graphics driver; try the `vulkan` engine |
 | the commit is refused | the guard found private information: fix the file, never bypass |
 
-## 14. Disk space
+## 15. Disk space
 
 | What | Size |
 |---|---|

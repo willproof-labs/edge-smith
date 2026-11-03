@@ -198,7 +198,49 @@ poetry run edge-smith sweep cuda-rpc-igpu
 Cette voie est expérimentale : vérifiez la liste des périphériques affichée par la build
 CUDA, et gardez en tête que le lien RPC ajoute de la latence.
 
-## 10. Rapports et résultats
+## 10. Mesurer des programmes locaux
+
+```powershell
+poetry run edge-smith programs list
+poetry run edge-smith bench program word-stats --inputs examples/programs/sentences.jsonl
+poetry run edge-smith programs trust word-stats
+```
+
+N'importe quel programme local peut être mesuré comme un moteur : un moteur à base de
+règles, une chaîne spaCy, un petit classifieur ONNX... Déclarez-le dans
+`config/programs.toml`, comme exécutable ou comme fonction Python :
+
+```toml
+[[programs]]
+name = "word-stats"
+kind = "python"
+target = "word_stats:analyse"
+path = "examples/programs"
+fingerprint = ["examples/programs/word_stats.py"]
+```
+
+Le programme lit **une valeur JSON par ligne** sur son entrée standard et répond par **une
+valeur JSON par ligne**, en vidant le tampon après chaque réponse. Une fonction Python reçoit
+la valeur décodée et renvoie une valeur sérialisable en JSON ; edge-smith la sert dans un
+processus séparé : un plantage n'arrête jamais edge-smith, et sa mémoire est mesurée à part.
+`python = "..."` la lance avec un autre interpréteur, par exemple l'environnement virtuel du
+programme.
+
+`bench program` envoie chaque ligne du fichier d'entrées (`--limit N` garde les N premières)
+et mesure :
+
+- la **première réponse**, démarrage compris (chargement d'un modèle, d'un dictionnaire...) ;
+- la **latence** des réponses suivantes (p50 et p95) et leur **débit** ;
+- le **pic de mémoire** des processus du programme lui-même, pas de tout le système.
+
+Le programme tourne sans shell, avec un environnement minimal (ni jetons ni clés) et un
+délai maximal (`startup_timeout_s`, `timeout_s`). Les fichiers listés dans `fingerprint`
+sont enregistrés à la première utilisation ; s'ils changent, le programme est refusé jusqu'à
+ce que `edge-smith programs trust <nom>` accepte la nouvelle version : les résultats de deux
+versions ne se mélangent jamais en silence. Gardez des chemins relatifs dans ce fichier
+versionné : un chemin absolu peut vous nommer, vous ou votre machine.
+
+## 11. Rapports et résultats
 
 ```powershell
 poetry run edge-smith report
@@ -208,12 +250,12 @@ poetry run edge-smith results mine
 Les résultats sont rangés dans `results/<type>/<alias>.jsonl`, une ligne par mesure et un
 fichier par machine : plusieurs machines peuvent committer leurs résultats sans conflit.
 `edge-smith report` reconstruit `results/REPORT.md` : vitesse par machine, fidélité par
-quantification, et le **compromis vitesse / fidélité**, où les lignes marquées ★ forment le
+quantification, programmes locaux, et le **compromis vitesse / fidélité**, où les lignes marquées ★ forment le
 front de Pareto (rien d'autre n'est à la fois plus rapide et plus proche de la référence).
 `results mine` liste les fichiers mesurés par cette machine ; le playbook Ansible `collect`
 s'en sert ([DEPLOYMENT.md](DEPLOYMENT.md)).
 
-## 11. Contrôles de sécurité
+## 12. Contrôles de sécurité
 
 ```powershell
 poetry run edge-smith security audit
@@ -226,15 +268,16 @@ L'audit ne modifie rien ; chaque ligne dit quoi corriger. `--deep` recalcule aus
 l'empreinte de chaque modèle. `guard --all` cherche des informations privées dans tous les
 fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaque contrôle.
 
-## 12. Bien mesurer
+## 13. Bien mesurer
 
 - Branchez le chargeur et choisissez le mode d'alimentation « meilleures performances ».
-- Fermez les applications lourdes : la mémoire est mesurée pour tout le système.
+- Fermez les applications lourdes : la mémoire des moteurs est mesurée pour tout le système
+  (celle des programmes locaux, processus par processus).
 - Répétez chaque mesure au moins trois fois (`-r 3`, 5 par défaut) et regardez l'écart-type
   dans le fichier de résultats.
 - Un portable ralentit quand il chauffe : laissez-le refroidir entre deux longs balayages.
 
-## 13. Dépannage
+## 14. Dépannage
 
 | Symptôme | Cause probable et solution |
 |---|---|
@@ -245,7 +288,7 @@ fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaqu
 | un GPU manque dans `engines devices` | mettez à jour le pilote graphique ; essayez le moteur `vulkan` |
 | le commit est refusé | le garde-fou a trouvé une information privée : corrigez le fichier, ne le contournez pas |
 
-## 14. Espace disque
+## 15. Espace disque
 
 | Quoi | Taille |
 |---|---|

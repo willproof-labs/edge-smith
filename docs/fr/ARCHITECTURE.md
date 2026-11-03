@@ -26,8 +26,9 @@
 | Périphériques et backends | builds officielles de llama.cpp | installateur vérifié, liste des périphériques |
 | Téléchargements | `huggingface_hub` | éditeurs de confiance, GGUF seul, verrou d'empreintes |
 | Expériences de placement | options de llama.cpp (`-dev`, `-ts`, `-ot`, `--rpc`...) | balayages TOML déclaratifs |
-| Évaluations de qualité (phase 3) | lm-evaluation-harness, EvalPlus, BFCL via EvalScope | conteneurs isolés, nettoyage |
-| Consultation des résultats (phase 2) | MLflow | export en lecture seule |
+| Programmes locaux (phase 2) | le code du programme lui-même | protocole par lignes, hôte Python, mémoire par processus, empreintes |
+| Évaluations de qualité (phase 4) | lm-evaluation-harness, EvalPlus, BFCL via EvalScope | conteneurs isolés, nettoyage |
+| Consultation des résultats (phase 3) | MLflow | export en lecture seule |
 | Déploiement | Ansible, GitHub Actions | rôles, playbooks, workflows |
 
 ## Carte des modules
@@ -41,7 +42,8 @@ src/edge_smith/
   models/     registry.py  lockfile.py  downloader.py
   benchmarks/ datasets.py  memory.py  speed.py  fidelity.py  placement.py  pareto.py
   results/    record.py  store.py  privacy.py
-  security/   audit.py  commit_guard.py
+  programs/   spec.py  session.py  host.py  lock.py  bench.py
+  security/   audit.py  commit_guard.py  hooks.py
   report/     markdown.py
 ```
 
@@ -57,6 +59,7 @@ src/edge_smith/
 | `models` | résoudre `nom:QUANT`, prendre l'empreinte des fichiers, télécharger chez des éditeurs de confiance |
 | `benchmarks` | vitesse, fidélité, balayages, fronts de Pareto |
 | `results` | enregistrements, stockage JSON Lines, nettoyage |
+| `programs` | programmes locaux : déclaration, protocole par lignes, hôte Python autonome, empreintes, vitesse et mémoire |
 | `security` | audit en lecture seule, garde-fou de commit |
 | `report` | rapport Markdown à partir des fichiers de résultats |
 
@@ -71,14 +74,14 @@ flowchart LR
   records --> redactor[Redactor]
   redactor --> store[results/kind/alias.jsonl]
   store --> report[results/REPORT.md]
-  store --> mlflow[MLflow view, phase 2]
+  store --> mlflow[MLflow view, phase 3]
 ```
 
 ## Cœur natif et conteneurs
 
 Le cœur tourne **en natif** : les expériences de placement ont besoin de tous les
 périphériques, et sous Windows un conteneur n'accède pas au GPU intégré Intel. Les conteneurs
-sont réservés à ce qui ne dépend pas du périphérique et gagne à être isolé (phase 3) :
+sont réservés à ce qui ne dépend pas du périphérique et gagne à être isolé (phase 4) :
 évaluateurs de qualité, un llama-server CUDA pour eux, et la vue MLflow. Ils tournent sur un
 réseau interne, la vue MLflow écoute sur 127.0.0.1, et aucun conteneur ne reçoit le socket
 Docker.
@@ -173,3 +176,15 @@ même façon de travailler. Ses workflows réutilisables sont la seule exception
 appartiennent à l'organisation et n'utilisent eux-mêmes que des actions officielles. Le
 vérificateur de commits est le seul fichier copié, car le hook git local doit fonctionner
 hors ligne.
+
+### D15. Les programmes locaux échangent une ligne JSON par entrée
+
+N'importe quel programme peut être mesuré s'il lit une valeur JSON par ligne et répond par
+une valeur par ligne : pas d'API de plug-in, aucune dépendance à edge-smith, n'importe quel
+langage. Le programme reste lancé pendant tout le lot : le démarrage n'est payé qu'une fois
+et rapporté à part du régime établi. Une fonction Python est servie par un script hôte
+autonome, limité à la bibliothèque standard, dans son propre processus : la mémoire est
+mesurée par arbre de processus, un plantage n'arrête jamais edge-smith, et la fonction peut
+vivre dans un autre environnement virtuel. Les fichiers des programmes reçoivent une
+empreinte à la première utilisation, comme les modèles (D10) ; le verrou reste dans
+`private/` car il nomme des chemins locaux.

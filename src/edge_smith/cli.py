@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 from edge_smith import __version__
@@ -156,6 +157,15 @@ def _add_bench_commands(subparsers: Any) -> None:
     fidelity.add_argument("--reference", required=True, help="e.g. gemma4-e2b:Q8_0")
     fidelity.add_argument("--chunks", type=int, default=20, help="512-token chunks (default 20)")
     add_placement_options(fidelity)
+    program = _command(
+        bench,
+        "program",
+        "speed and peak memory of a local program",
+        lambda app, a: app.bench_program(a.name, a.inputs, a.limit),
+    )
+    program.add_argument("name", help="program declared in config/programs.toml")
+    program.add_argument("--inputs", type=Path, required=True, help="JSON Lines file")
+    program.add_argument("--limit", type=int, help="use only the first N inputs")
     sweep = _command(
         subparsers, "sweep", "run a placement sweep", lambda app, a: app.sweep(a.file)
     )
@@ -169,6 +179,20 @@ def _add_bench_commands(subparsers: Any) -> None:
         subparsers, "quickstart", "first complete run", lambda app, a: app.quickstart(a.dry_run)
     )
     quick.add_argument("--dry-run", action="store_true", help="only list the steps")
+
+
+def _add_program_commands(subparsers: Any) -> None:
+    programs = subparsers.add_parser("programs", help="local programs").add_subparsers(
+        required=True
+    )
+    _command(programs, "list", "declared programs", lambda app, a: app.programs_list())
+    trust = _command(
+        programs,
+        "trust",
+        "accept a program's current files",
+        lambda app, a: app.programs_trust(a.name),
+    )
+    trust.add_argument("name")
 
 
 def _add_security_commands(subparsers: Any) -> None:
@@ -211,6 +235,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_engine_commands(subparsers)
     _add_model_commands(subparsers)
     _add_bench_commands(subparsers)
+    _add_program_commands(subparsers)
     _add_security_commands(subparsers)
     return parser
 

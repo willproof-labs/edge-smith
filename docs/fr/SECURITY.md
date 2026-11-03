@@ -17,7 +17,8 @@ un modèle est un contenu non fiable, et tout ce qu'il produit aussi.
 | Modèle modifié après téléchargement | SHA-256, taille, commit source et jour enregistrés au premier téléchargement dans `config/models.lock.json` (versionné), vérifiés avant chaque benchmark et par `security audit --deep` | `models/lockfile.py` |
 | Serveur joignable depuis le réseau | `llama-server` toujours lié à 127.0.0.1 ; règles du pare-feu Windows qui bloquent chaque binaire de moteur en entrée et en sortie ; l'audit signale tout port surveillé qui écoute ailleurs | `engines/server.py`, `security/audit.py` |
 | Autre programme local qui utilise votre serveur | clé d'API aléatoire dans un fichier lisible par vous seul, passée par `--api-key-file`, jamais en ligne de commande | `app.py` (`init`) |
-| Code généré exécuté (phase 3) | EvalPlus dans un conteneur sans réseau, racine en lecture seule, utilisateur non root, CPU et mémoire bornés | backlog |
+| Programme local modifié ou qui récupère des secrets | lancé sans shell, avec un environnement minimal (ni jetons ni clés) et des délais maximaux ; ses fichiers reçoivent une empreinte à la première utilisation et sont refusés s'ils changent, jusqu'à `programs trust` | `programs/` |
+| Code généré exécuté (phase 4) | EvalPlus dans un conteneur sans réseau, racine en lecture seule, utilisateur non root, CPU et mémoire bornés | backlog |
 | Évasion ou prise de contrôle de conteneur | aucun conteneur ne reçoit le socket Docker ; l'API TCP de Docker (2375) est signalée en échec ; évaluateurs sur un réseau interne | `security/audit.py`, rôle Ansible `docker` |
 | Paquet Python compromis ou vulnérable | `poetry.lock` fige versions et empreintes ; `pip-audit` et Dependabot en CI | `.github/` |
 | Secrets dans le dépôt | gitleaks en CI sur tout l'historique ; règles de sécurité de Ruff (`S`) | `.github/workflows/ci.yml` |

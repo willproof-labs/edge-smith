@@ -12,6 +12,7 @@ import json
 import os
 import secrets
 import socket
+import sys
 from collections.abc import Callable, Iterable, Mapping
 from datetime import date
 from functools import cached_property
@@ -38,12 +39,17 @@ from edge_smith.engines.release import GitHubReleaseSource, ReleaseSource
 from edge_smith.errors import EdgeSmithError, EngineError
 from edge_smith.hardware.inventory import HardwareInventory, load_private_terms
 from edge_smith.hardware.nvidia import NvidiaSmi
+from edge_smith.integrity import sha256_file
 from edge_smith.models.downloader import HubClient, HuggingFaceHubClient, ModelDownloader
 from edge_smith.models.lockfile import ModelLock
 from edge_smith.models.registry import ModelRegistry
 from edge_smith.paths import ProjectPaths
 from edge_smith.platforms import Platform, get_platform
 from edge_smith.process import CommandRunner, SubprocessRunner
+from edge_smith.programs.bench import ProgramBenchmark, read_inputs
+from edge_smith.programs.lock import ProgramLock
+from edge_smith.programs.session import minimal_environment
+from edge_smith.programs.spec import ProgramCatalog, load_program_catalog
 from edge_smith.report.markdown import MarkdownReport
 from edge_smith.results.privacy import MachineIdentity, Redactor, SensitiveTerms
 from edge_smith.results.store import ResultStore
@@ -406,6 +412,81 @@ class EdgeSmith:
             tg = record.metrics.get("tg_tokens_per_s")
             self.out(f"{record.engine:8} {record.model:24} {label!s:32} {tg} t/s")
         return self.report()
+
+    # ------------------------------------------------------------------------------------
+    # Local programs
+    # ------------------------------------------------------------------------------------
+    @cached_property
+    def program_catalog(self) -> ProgramCatalog:
+        """The programs of ``config/programs.toml``."""
+        return load_program_catalog(self.paths.programs_file)
+
+    @cached_property
+    def program_lock(self) -> ProgramLock:
+        """Fingerprints of the programs' files."""
+        return ProgramLock(self.paths.program_lock_file)
+
+    def programs_list(self) -> int:
+        """Print every declared program and whether it is fingerprinted."""
+        programs = self.program_catalog.programs
+        if not programs:
+            self.out("No program declared: add one to config/programs.toml (see the guide).")
+        for spec in programs:
+            state = (
+                "fingerprinted"
+                if self.program_lock.is_recorded(spec.name)
+                else "not yet fingerprinted"
+            )
+            self.out(f"{spec.name:24} {spec.kind.value:10} {state:22} {spec.description}")
+        return 0
+
+    def programs_trust(self, name: str) -> int:
+        """Accept the current files of a program as its new reference."""
+        spec = self.program_catalog.get(name)
+        files = spec.fingerprint_files(self.paths.root, sys.executable)
+        fingerprint = self.program_lock.trust(name, files)
+        self.out(f"{name}: fingerprints recorded ({fingerprint})")
+        return 0
+
+    def _inputs_file(self, inputs: Path) -> Path:
+        """Find an inputs file from the current directory, then from the project root."""
+        if inputs.is_file() or inputs.is_absolute():
+            return inputs
+        return self.paths.root / inputs
+
+    def bench_program(self, name: str, inputs: Path, limit: int | None = None) -> int:
+        """Measure a local program on a batch of inputs (speed and peak memory)."""
+        spec = self.program_catalog.get(name)
+        files = spec.fingerprint_files(self.paths.root, sys.executable)
+        first_use = not self.program_lock.is_recorded(name)
+        fingerprint = self.program_lock.check(name, files)
+        if not files:
+            self.out(f"warning: {name} is not fingerprinted; list its files in 'fingerprint'")
+        elif first_use:
+            self.out(f"Fingerprints recorded for {name}: {fingerprint}")
+        path = self._inputs_file(inputs)
+        lines = read_inputs(path, limit)
+        benchmark = ProgramBenchmark(self.store, self.identity.alias, self.clock)
+        run = benchmark.run(
+            spec,
+            spec.argv(self.paths.root, sys.executable),
+            self.paths.root,
+            minimal_environment(self.environ, spec.env),
+            inputs=lines,
+            inputs_label={"inputs": path.name, "inputs_sha256": sha256_file(path)[:12]},
+            fingerprint=fingerprint,
+        )
+        record = run.record
+        if record.notes:
+            self.out(record.notes)
+            return 1
+        metrics = record.metrics
+        self.out(
+            f"{name}: {metrics['n_inputs']} inputs, first answer {metrics['first_response_s']} s, "
+            f"p50 {metrics['latency_p50_ms']} ms, p95 {metrics['latency_p95_ms']} ms, "
+            f"{metrics['throughput_per_s']} inputs/s, peak memory {metrics['peak_rss_mb']} MB"
+        )
+        return 0
 
     def report(self) -> int:
         """Regenerate ``results/REPORT.md``."""
