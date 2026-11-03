@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
-from edge_smith.config import SecurityPolicy
+from edge_smith.config import EngineCatalog, ModelCatalog, SecurityPolicy
 from edge_smith.engines.installer import EngineManifest
 from edge_smith.errors import EdgeSmithError
 from edge_smith.models.lockfile import ModelLock
@@ -50,6 +50,8 @@ class SecurityAudit:
         platform: The operating-system adapter.
         guard: The commit guard (for the hook and tracked-file checks).
         runner: Runs git.
+        engines: The engine catalog, to check that the llama.cpp build is pinned.
+        models: The model catalog, to check that enabled models are pinned.
     """
 
     def __init__(
@@ -59,6 +61,8 @@ class SecurityAudit:
         platform: Platform,
         guard: CommitGuard,
         runner: CommandRunner,
+        engines: EngineCatalog | None = None,
+        models: ModelCatalog | None = None,
     ) -> None:
         """Store the collaborators."""
         self._paths = paths
@@ -66,6 +70,8 @@ class SecurityAudit:
         self._platform = platform
         self._guard = guard
         self._runner = runner
+        self._engines = engines
+        self._models = models
 
     def run(self, deep: bool = False) -> list[Finding]:
         """Run every check; ``deep`` also verifies every model fingerprint."""
@@ -75,6 +81,7 @@ class SecurityAudit:
             self._engine_integrity,
             self._model_formats,
             self._model_lock,
+            self._pinned_versions,
             self._api_key,
             self._commit_guard,
             self._tracked_files,
@@ -194,6 +201,24 @@ class SecurityAudit:
                 f"{len(missing)} file(s) not downloaded by edge-smith: {', '.join(missing[:5])}",
             )
         return Finding(Status.OK, name, "every model file has a recorded fingerprint")
+
+    def _pinned_versions(self) -> Finding:
+        """Engines and models must not follow whatever their publisher calls latest."""
+        name = "pinned versions"
+        if self._engines is None or self._models is None:
+            return Finding(Status.INFO, name, "catalogs not loaded")
+        floating = []
+        if self._engines.tag == "latest":
+            floating.append("engines.toml tag 'latest' (pin a build such as b11960)")
+        unpinned = [model.name for model in self._models.enabled() if not model.revision]
+        if unpinned:
+            floating.append(
+                "models.toml without revision (copy it from models.lock.json): "
+                + ", ".join(unpinned)
+            )
+        if floating:
+            return Finding(Status.WARN, name, "; ".join(floating))
+        return Finding(Status.OK, name, "llama.cpp build and every enabled model are pinned")
 
     def _model_fingerprints(self) -> Finding:
         name = "model fingerprints"

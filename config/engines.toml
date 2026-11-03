@@ -1,11 +1,14 @@
 # llama.cpp builds to install under engines/<name>/.
-# "tag" is "latest" or a precise release (for example "b6990") to freeze the environment.
+# "tag" pins the llama.cpp build (bNNNNN). Since v0.8.0 (October 2026), llama.cpp marks
+# versioned source releases as "Latest", without binaries, and publishes the binary builds
+# as pre-releases: "latest" would find nothing to install. b11960 is the build v0.8.0 names.
+# Change it on purpose, then reinstall with "edge-smith engines install --force".
 # Asset patterns are regular expressions matched against the file names of the GitHub
 # release, listed per operating system (windows, linux, macos). An engine without patterns
 # for the current system is simply skipped. Single quotes keep backslashes literal.
 
 repo = "ggml-org/llama.cpp"
-tag = "latest"
+tag = "b11960"
 
 [engines.cpu]
 enabled = true

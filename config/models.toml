@@ -1,21 +1,29 @@
 # GGUF models to download into models/<name>/.
-# "include": file patterns passed to the Hugging Face download (GGUF only).
 # "name" is the short reference used everywhere else: gemma4-e2b:Q4_K_M.
-# Optional "revision": a Hugging Face commit to pin, for reproducibility.
-# The "-unsloth" entries provide other quantizations of the same model, to explore the
-# speed / fidelity trade-off; the "qwen-coder-*" entries are coding-assistant candidates.
+# "include": exact GGUF file names (patterns also match vision projectors and draft heads).
+# "revision": the Hugging Face commit to download. Every enabled model is pinned: a
+# repository can change its files under the same names, and results must not change with
+# it. After a first download, the revision is in config/models.lock.json ("source").
+#
+# Gemma comes from unsloth, which publishes the whole range of quantizations of a model
+# from one process: the Q8_0 reference and the candidates share a publisher, so fidelity
+# measures the quantization only. The "-quants" entries add more of the same repository,
+# to explore the speed / fidelity trade-off. The "qwen-coder-*" entries are
+# coding-assistant candidates.
 
 [[models]]
 name = "gemma4-e2b"
 enabled = true
-repo = "ggml-org/gemma-4-E2B-it-GGUF"
-include = ["*Q4_K_M*.gguf", "*Q8_0*.gguf"]
+repo = "unsloth/gemma-4-E2B-it-GGUF"
+revision = "0314792d7f1f7e229411f620751375812bb9faf2"
+include = ["gemma-4-E2B-it-Q4_K_M.gguf", "gemma-4-E2B-it-Q8_0.gguf"]
 
 [[models]]
 name = "gemma4-e4b"
 enabled = true
-repo = "ggml-org/gemma-4-E4B-it-GGUF"
-include = ["*Q4_K_M*.gguf", "*Q8_0*.gguf"]
+repo = "unsloth/gemma-4-E4B-it-GGUF"
+revision = "bfc15c382204943c3a8fff0c750b94ae2364d7a3"
+include = ["gemma-4-E4B-it-Q4_K_M.gguf", "gemma-4-E4B-it-Q8_0.gguf"]
 
 [[models]]
 name = "gemma4-12b"
@@ -24,16 +32,28 @@ repo = "ggml-org/gemma-4-12B-it-GGUF"
 include = ["*Q4_K_M*.gguf"]
 
 [[models]]
-name = "gemma4-e2b-unsloth"
+name = "gemma4-e2b-quants"
 enabled = false
 repo = "unsloth/gemma-4-E2B-it-GGUF"
-include = ["*IQ4_XS*.gguf", "*Q5_K_M*.gguf", "*Q6_K.gguf", "*UD-Q4_K_XL*.gguf"]
+revision = "0314792d7f1f7e229411f620751375812bb9faf2"
+include = [
+    "gemma-4-E2B-it-IQ4_XS.gguf",
+    "gemma-4-E2B-it-Q5_K_M.gguf",
+    "gemma-4-E2B-it-Q6_K.gguf",
+    "gemma-4-E2B-it-UD-Q4_K_XL.gguf",
+]
 
 [[models]]
-name = "gemma4-e4b-unsloth"
+name = "gemma4-e4b-quants"
 enabled = false
 repo = "unsloth/gemma-4-E4B-it-GGUF"
-include = ["*IQ4_XS*.gguf", "*Q5_K_M*.gguf", "*Q6_K.gguf", "*UD-Q4_K_XL*.gguf"]
+revision = "bfc15c382204943c3a8fff0c750b94ae2364d7a3"
+include = [
+    "gemma-4-E4B-it-IQ4_XS.gguf",
+    "gemma-4-E4B-it-Q5_K_M.gguf",
+    "gemma-4-E4B-it-Q6_K.gguf",
+    "gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+]
 
 [[models]]
 name = "qwen-coder-fim-1.5b"
