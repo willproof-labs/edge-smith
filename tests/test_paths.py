@@ -43,3 +43,11 @@ def test_discover_prefers_the_edge_smith_home_variable(
 def test_discover_fails_outside_a_project(tmp_path: Path) -> None:
     with pytest.raises(ProjectNotFoundError):
         ProjectPaths.discover(start=tmp_path, environ={})
+
+
+def test_test_projects_never_inherit_the_machines_model_lock(project: ProjectPaths) -> None:
+    # Regression (#6): once the lab's real lock was committed, its fingerprints rejected the
+    # fake files that tests download under the same names.
+    assert project.model_lock_file.name == "models.lock.json"
+    assert not project.model_lock_file.exists()
+    assert (project.config_dir / "models.toml").is_file()

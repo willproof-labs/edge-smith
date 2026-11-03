@@ -10,13 +10,20 @@ import pytest
 from edge_smith.paths import ProjectPaths
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+LOCK_FILE = "models.lock.json"
 
 
 @pytest.fixture
 def project(tmp_path: Path) -> ProjectPaths:
-    """Return a temporary project that contains a copy of the real configuration files."""
+    """Return a temporary project that contains a copy of the real configuration files.
+
+    The model lock is left out: it records the files this machine downloaded, and tests
+    that simulate downloads must start from an empty lock, as on a new machine.
+    """
     root = tmp_path.resolve() / "edge-smith"  # resolved: macOS temp dirs are symlinks
-    shutil.copytree(REPO_ROOT / "config", root / "config")
+    shutil.copytree(
+        REPO_ROOT / "config", root / "config", ignore=shutil.ignore_patterns(LOCK_FILE)
+    )
     (root / "pyproject.toml").write_text("[project]\nname = 'edge-smith'\n", encoding="utf-8")
     for name in ("models", "engines", "datasets", "results", "private"):
         (root / name).mkdir()
