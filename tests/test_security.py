@@ -7,14 +7,21 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-from edge_smith.config import SecurityPolicy
+from edge_smith.config import (
+    EngineCatalog,
+    ModelCatalog,
+    ModelSpec,
+    SecurityPolicy,
+    load_engine_catalog,
+    load_model_catalog,
+)
 from edge_smith.hardware.facts import HardwareFacts
 from edge_smith.models.lockfile import ModelLock
 from edge_smith.paths import ProjectPaths
 from edge_smith.platforms.base import FirewallSupport, ListeningSocket, Platform
 from edge_smith.process import CommandResult
 from edge_smith.results.privacy import Redactor, SensitiveTerm, SensitiveTerms
-from edge_smith.security.audit import SecurityAudit, Status
+from edge_smith.security.audit import Finding, SecurityAudit, Status
 from edge_smith.security.commit_guard import HOOK_MARKER, CommitGuard
 from tests.conftest import write_file
 from tests.fakes import FakeRunner, ok
@@ -186,3 +193,56 @@ def test_audit_flags_a_hardware_summary_named_after_the_host(project: ProjectPat
 
 def test_audit_flags_a_missing_commit_hook(project: ProjectPaths) -> None:
     assert statuses(make_audit(project, FakePlatform([])).run())["commit guard"] is Status.FAIL
+
+
+# --- reproducibility: nothing floats --------------------------------------------------------
+def audit_with(
+    project: ProjectPaths, engines: EngineCatalog, models: ModelCatalog
+) -> SecurityAudit:
+    runner = git_runner(project, {}, "1+a@users.noreply.github.com")
+    guard = CommitGuard(project.root, REDACTOR, runner)
+    return SecurityAudit(project, POLICY, FakePlatform([]), guard, runner, engines, models)
+
+
+def finding(findings: list[Finding], check: str) -> Finding:
+    return next(f for f in findings if f.check == check)
+
+
+def test_audit_warns_about_floating_engine_and_model_versions(project: ProjectPaths) -> None:
+    # Regression (#6): "latest" pointed to a llama.cpp release without binaries, and an
+    # unpinned Hugging Face repository changed its files between two downloads.
+    engines = EngineCatalog("ggml-org/llama.cpp", "latest", {})
+    models = ModelCatalog(
+        (
+            ModelSpec("a", "unsloth/a-GGUF", ("a-Q4_K_M.gguf",)),
+            ModelSpec("b", "unsloth/b-GGUF", ("b-Q4_K_M.gguf",), revision="0" * 40),
+            ModelSpec("c", "unsloth/c-GGUF", ("c-Q4_K_M.gguf",), enabled=False),
+        )
+    )
+
+    result = finding(audit_with(project, engines, models).run(), "pinned versions")
+
+    assert result.status is Status.WARN
+    assert "latest" in result.detail
+    assert "a" in result.detail.split(":")[-1]
+    assert "c" not in result.detail.split(":")[-1]
+
+
+def test_audit_accepts_pinned_versions(project: ProjectPaths) -> None:
+    engines = EngineCatalog("ggml-org/llama.cpp", "b11960", {})
+    models = ModelCatalog((ModelSpec("a", "unsloth/a-GGUF", ("a.gguf",), revision="f" * 40),))
+
+    result = finding(audit_with(project, engines, models).run(), "pinned versions")
+
+    assert result.status is Status.OK
+
+
+def test_the_lab_configuration_pins_engines_and_enabled_models(project: ProjectPaths) -> None:
+    engines = load_engine_catalog(project.config_dir / "engines.toml")
+    models = load_model_catalog(project.config_dir / "models.toml")
+
+    result = finding(audit_with(project, engines, models).run(), "pinned versions")
+
+    assert result.status is Status.OK, result.detail
+    for model in models.enabled():
+        assert all("*" not in name for name in model.include), f"{model.name}: use exact names"

@@ -41,3 +41,18 @@ def test_check_raises_with_the_program_name_and_stderr() -> None:
 
     with pytest.raises(CommandError, match=r"llama-bench.*bad model"):
         result.check()
+
+
+@pytest.mark.parametrize("code", [3221225477, -1073741819])
+def test_windows_crash_codes_are_explained(code: int) -> None:
+    result = CommandResult(("C:/lab/llama-cli.exe", "--list-devices"), code, "", "")
+
+    with pytest.raises(CommandError, match=r"0xC0000005.*access violation.*driver"):
+        result.check()
+
+
+def test_a_missing_dll_is_explained() -> None:
+    result = CommandResult(("llama-cli.exe",), 3221225781, "", "")
+
+    with pytest.raises(CommandError, match=r"0xC0000135.*DLL"):
+        result.check()
