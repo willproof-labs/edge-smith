@@ -102,6 +102,9 @@ def test_every_documented_command_parses() -> None:
         ["security", "install-hook"],
         ["guard", "--staged"],
         ["quickstart", "--dry-run"],
+        ["programs", "list"],
+        ["programs", "trust", "word-stats"],
+        ["bench", "program", "word-stats", "--inputs", "inputs.jsonl", "--limit", "100"],
     ]
     for command in commands:
         assert parser.parse_args(command).handler, command
@@ -242,3 +245,70 @@ def test_a_model_is_hashed_once_per_session(
     app.verified_model("m:Q4_K_M")
 
     assert calls == [model]
+
+
+WORD_STATS = """
+def analyse(text):
+    return {"words": len(text.split())}
+"""
+
+
+def add_word_stats(project: ProjectPaths) -> Path:
+    module = project.root / "lab" / "word_stats.py"
+    module.parent.mkdir()
+    module.write_text(WORD_STATS, encoding="utf-8")
+    (project.config_dir / "programs.toml").write_text(
+        '[[programs]]\nname = "word-stats"\nkind = "python"\ntarget = "word_stats:analyse"\n'
+        'path = "lab"\nfingerprint = ["lab/word_stats.py"]\n',
+        encoding="utf-8",
+    )
+    inputs = project.root / "inputs.jsonl"
+    inputs.write_text('"one two"\n"three"\n"four five six"\n', encoding="utf-8")
+    return module
+
+
+def test_bench_program_measures_a_python_function_and_publishes_it(project: ProjectPaths) -> None:
+    add_word_stats(project)
+
+    code, text = run(project, ["bench", "program", "word-stats", "--inputs", "inputs.jsonl"])
+
+    assert code == 0, text
+    assert "Fingerprints recorded" in text
+    assert "3 inputs" in text
+    files = list((project.results_dir / "program").glob("machine-*.jsonl"))
+    assert len(files) == 1
+    published = json.loads(files[0].read_text(encoding="utf-8"))
+    assert published["model"] == "word-stats"
+    assert published["engine"] == "python"
+    assert published["metrics"]["n_inputs"] == 3
+    assert published["placement"]["inputs"] == "inputs.jsonl"
+    assert str(project.root) not in files[0].read_text(encoding="utf-8")
+    assert (project.private_dir / "programs.lock.json").is_file()
+
+
+def test_a_changed_program_is_refused_until_trusted_again(project: ProjectPaths) -> None:
+    module = add_word_stats(project)
+    run(project, ["bench", "program", "word-stats", "--inputs", "inputs.jsonl"])
+    module.write_text(WORD_STATS + "\n# changed\n", encoding="utf-8")
+
+    code, text = run(project, ["bench", "program", "word-stats", "--inputs", "inputs.jsonl"])
+    assert code == 2
+    assert "programs trust word-stats" in text
+
+    code, text = run(project, ["programs", "trust", "word-stats"])
+    assert code == 0
+    code, _ = run(project, ["bench", "program", "word-stats", "--inputs", "inputs.jsonl"])
+    assert code == 0
+
+
+def test_programs_list_shows_each_program_and_its_fingerprint_state(
+    project: ProjectPaths,
+) -> None:
+    add_word_stats(project)
+
+    code, text = run(project, ["programs", "list"])
+
+    assert code == 0
+    assert "word-stats" in text
+    assert "python" in text
+    assert "not yet fingerprinted" in text
