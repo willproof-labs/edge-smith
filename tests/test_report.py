@@ -70,3 +70,29 @@ def test_empty_store_gives_a_helpful_report(project: ProjectPaths) -> None:
     store = ResultStore(project.results_dir, Redactor(SensitiveTerms([])))
 
     assert "No results yet" in MarkdownReport(store).render()
+
+
+def test_local_programs_have_their_own_section(project: ProjectPaths) -> None:
+    store = ResultStore(project.results_dir, Redactor(SensitiveTerms([])))
+    store.append(
+        record(
+            "program",
+            "word-stats",
+            {
+                "n_inputs": 1000,
+                "first_response_s": 0.42,
+                "latency_p50_ms": 0.8,
+                "latency_p95_ms": 1.5,
+                "throughput_per_s": 1200.0,
+                "peak_rss_mb": 35,
+            },
+            engine="python",
+            placement={"inputs": "conversations.jsonl"},
+        )
+    )
+
+    text = MarkdownReport(store).render()
+
+    assert "No results yet" not in text
+    section = text.split("## Local programs", 1)[1]
+    assert "| machine-a1b2c3 | word-stats | python | conversations.jsonl | 1000 |" in section
