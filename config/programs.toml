@@ -1,0 +1,30 @@
+# Local programs that `edge-smith bench program <name> --inputs <file>` can measure.
+#
+# A program reads one JSON value per line on its standard input and writes one JSON value
+# per line on its standard output, flushing each answer. Two kinds:
+#
+# - kind = "python": a function `target = "module:function"`, served by edge-smith in its
+#   own process; `path` is searched first for the module; `python` may name another
+#   interpreter (for instance the program's own virtual environment).
+# - kind = "executable": `command` is the program and its arguments, run without a shell.
+#
+# Paths are relative to the project root; "{python}" stands for the interpreter that runs
+# edge-smith. `fingerprint` lists the files whose SHA-256 is recorded on first use: a
+# changed file is refused until `edge-smith programs trust <name>`. Avoid absolute paths
+# here: this file is versioned, and paths can name you or your machine.
+# Optional: description, env = { NAME = "value" }, startup_timeout_s (120), timeout_s (60).
+
+[[programs]]
+name = "word-stats"
+kind = "python"
+target = "word_stats:analyse"
+path = "examples/programs"
+fingerprint = ["examples/programs/word_stats.py"]
+description = "Example: words and sentences of a text, as a Python function"
+
+[[programs]]
+name = "word-stats-cli"
+kind = "executable"
+command = ["{python}", "examples/programs/word_stats.py"]
+fingerprint = ["examples/programs/word_stats.py"]
+description = "Example: the same program, as an executable"

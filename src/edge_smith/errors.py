@@ -54,3 +54,7 @@ class PrivacyError(EdgeSmithError):
 
 class CommandError(EdgeSmithError):
     """An external program failed."""
+
+
+class ProgramError(EdgeSmithError):
+    """A local program could not start, crashed, timed out or broke the line protocol."""

@@ -67,6 +67,16 @@ class ProjectPaths:
         """SHA-256 fingerprints of every model file, recorded on first download."""
         return self.config_dir / "models.lock.json"
 
+    @property
+    def programs_file(self) -> Path:
+        """Local programs that ``edge-smith bench program`` can measure."""
+        return self.config_dir / "programs.toml"
+
+    @property
+    def program_lock_file(self) -> Path:
+        """SHA-256 fingerprints of program files (private: they name local paths)."""
+        return self.private_dir / "programs.lock.json"
+
     def is_project(self) -> bool:
         """Return True when the root looks like an edge-smith project."""
         return (self.root / "pyproject.toml").is_file() and self.config_dir.is_dir()

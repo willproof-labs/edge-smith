@@ -37,6 +37,9 @@ vision) are meant to plug in as new engines.
   KL-divergence against a Q8_0 reference with `llama-perplexity`.
 - **Placement sweeps**: declarative TOML files that explore GPU x iGPU x CPU splits, layer
   offload, tensor overrides and RPC.
+- **Local programs**: measure any executable or Python function (a rule-based engine, a
+  spaCy pipeline...) on a batch of inputs: first answer, p50 / p95 latency, throughput and
+  per-process peak memory.
 - **Trade-off report**: Markdown report with the Pareto front of speed versus fidelity, per
   machine.
 - **Security**: trusted model publishers, GGUF only, fingerprint lock, loopback-only servers,
@@ -71,8 +74,9 @@ poetry run edge-smith quickstart
 ## Status
 
 Phase 1 (native core) is implemented and tested without hardware; its first run on a real
-GPU machine is the next step. Phases 2 to 4 (MLflow view, containerised quality evaluators,
-coding assistant and other devices) are planned in `.github/project/backlog.toml`.
+GPU machine is the next step. Phase 2 has started with the local program engine; task
+evaluation suites and energy per batch come next. Phases 3 to 5 (MLflow view, containerised
+quality evaluators, coding assistant and other devices) follow, on the project board.
 
 ## License
 

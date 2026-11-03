@@ -40,6 +40,9 @@ Les modèles de langage sont mesurés aujourd'hui avec llama.cpp ; d'autres fami
   divergence KL par rapport à une référence Q8_0 avec `llama-perplexity`.
 - **Balayages de placement** : fichiers TOML déclaratifs qui explorent les répartitions
   GPU x iGPU x CPU, le déchargement de couches, les règles de tenseurs et le RPC.
+- **Programmes locaux** : mesure n'importe quel exécutable ou fonction Python (un moteur à
+  base de règles, une chaîne spaCy...) sur un lot d'entrées : première réponse, latence p50 /
+  p95, débit et pic mémoire par processus.
 - **Rapport de compromis** : rapport Markdown avec le front de Pareto vitesse / fidélité, par
   machine.
 - **Sécurité** : éditeurs de modèles de confiance, GGUF uniquement, verrou d'empreintes,
@@ -75,9 +78,10 @@ poetry run edge-smith quickstart
 ## État
 
 La phase 1 (cœur natif) est implémentée et testée sans matériel ; son premier essai sur une
-vraie machine avec GPU est la prochaine étape. Les phases 2 à 4 (vue MLflow, évaluateurs de
-qualité en conteneurs, assistant de code et autres appareils) sont planifiées dans
-`.github/project/backlog.toml`.
+vraie machine avec GPU est la prochaine étape. La phase 2 a commencé avec le moteur de
+programmes locaux ; les suites d'évaluation par tâche et l'énergie par lot suivent. Les
+phases 3 à 5 (vue MLflow, évaluateurs de qualité en conteneurs, assistant de code et autres
+appareils) viennent ensuite, sur le tableau du projet.
 
 ## Licence
 

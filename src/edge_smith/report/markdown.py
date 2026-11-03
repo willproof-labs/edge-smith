@@ -67,8 +67,12 @@ class MarkdownReport:
             self._store.records("fidelity"),
             lambda r: (r.model, r.placement.get("reference")),
         )
+        programs = _latest(
+            self._store.records("program"),
+            lambda r: (r.machine, r.model, r.placement.get("inputs")),
+        )
         lines = ["# edge-smith results", ""]
-        if not speed and not fidelity:
+        if not speed and not fidelity and not programs:
             lines.append(
                 "No results yet. Run `edge-smith quickstart` or `edge-smith bench speed`."
             )
@@ -77,6 +81,7 @@ class MarkdownReport:
         lines += self._speed(speed)
         lines += self._fidelity(fidelity)
         lines += self._trade_off(speed, fidelity)
+        lines += self._programs(programs)
         return "\n".join(lines) + "\n"
 
     def _machines(self) -> list[str]:
@@ -152,6 +157,51 @@ class MarkdownReport:
             "## Fidelity",
             "",
             "Lower KL-divergence means closer to the reference. Measured on WikiText-2.",
+            "",
+            *_table(headers, rows),
+            "",
+        ]
+
+    @staticmethod
+    def _programs(records: list[RunRecord]) -> list[str]:
+        if not records:
+            return []
+        records.sort(key=lambda r: (r.machine, r.model))
+        rows = [
+            [
+                r.machine,
+                r.model,
+                r.engine,
+                r.placement.get("inputs"),
+                r.metrics.get("n_inputs"),
+                r.metrics.get("first_response_s"),
+                r.metrics.get("latency_p50_ms"),
+                r.metrics.get("latency_p95_ms"),
+                r.metrics.get("throughput_per_s"),
+                r.metrics.get("peak_rss_mb"),
+                r.day,
+                "failed" if "failed:" in r.notes else "",
+            ]
+            for r in records
+        ]
+        headers = [
+            "machine",
+            "program",
+            "kind",
+            "inputs",
+            "n",
+            "first answer s",
+            "p50 ms",
+            "p95 ms",
+            "inputs/s",
+            "peak memory MB",
+            "day",
+            "status",
+        ]
+        return [
+            "## Local programs",
+            "",
+            "The first answer includes start-up; p50, p95 and throughput cover the others.",
             "",
             *_table(headers, rows),
             "",
