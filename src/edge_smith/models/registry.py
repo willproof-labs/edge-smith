@@ -1,8 +1,9 @@
 """Resolution of short model references such as ``gemma4-e2b:Q4_K_M`` to GGUF files.
 
 Models live in ``models/<name>/``. A reference names the directory and, optionally, the
-quantization; vision projectors (``mmproj``) and the second and later parts of split models
-are never returned, because llama.cpp loads them from the first part.
+quantization; vision projectors (``mmproj``), multi-token prediction draft heads (``mtp-``)
+and the second and later parts of split models are never returned: they are not models of
+their own, and llama.cpp loads split parts from the first one.
 """
 
 from __future__ import annotations
@@ -50,8 +51,9 @@ def quantization_of(path: Path) -> str | None:
 
 
 def is_loadable_model(path: Path) -> bool:
-    """Return False for vision projectors and for split parts other than the first."""
-    if path.suffix.lower() != ".gguf" or "mmproj" in path.name.lower():
+    """Return False for projectors, draft heads and split parts other than the first."""
+    name = path.name.lower()
+    if path.suffix.lower() != ".gguf" or "mmproj" in name or name.startswith("mtp-"):
         return False
     split = _SPLIT_PART.search(path.stem)
     return split is None or int(split.group(1)) == 1

@@ -558,7 +558,13 @@ class EdgeSmith:
     def security_audit(self, deep: bool = False) -> int:
         """Run the security audit; exit code 1 when a check fails."""
         audit = SecurityAudit(
-            self.paths, self.security_policy, self.platform, self.guard, self.runner
+            self.paths,
+            self.security_policy,
+            self.platform,
+            self.guard,
+            self.runner,
+            self.engine_catalog,
+            self.model_catalog,
         )
         findings = audit.run(deep=deep)
         for finding in findings:

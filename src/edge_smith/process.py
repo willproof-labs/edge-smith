@@ -19,6 +19,21 @@ from edge_smith.errors import CommandError
 #: Exit code used, as by POSIX shells, when the program does not exist.
 NOT_FOUND = 127
 
+#: Windows reports crashes as NTSTATUS codes; explain the frequent ones.
+WINDOWS_CRASHES = {
+    0xC0000005: "access violation: the program crashed; with a GPU backend, update the GPU driver",
+    0xC0000135: "a DLL is missing: reinstall the engine or its runtime",
+    0xC000001D: "illegal instruction: this build needs a newer processor",
+    0xC0000409: "stack buffer overrun: the program aborted",
+}
+
+
+def explain_exit_code(code: int) -> str:
+    """Return ``code``, followed by an explanation when it is a known Windows crash."""
+    status = code & 0xFFFFFFFF
+    reason = WINDOWS_CRASHES.get(status)
+    return f"{code} (0x{status:08X}, {reason})" if reason else str(code)
+
 
 @dataclass(frozen=True)
 class CommandResult:
@@ -47,7 +62,8 @@ class CommandResult:
         """
         if not self.ok:
             tail = "\n".join(self.stderr.strip().splitlines()[-5:])
-            raise CommandError(f"{self.program} failed with exit code {self.returncode}: {tail}")
+            code = explain_exit_code(self.returncode)
+            raise CommandError(f"{self.program} failed with exit code {code}: {tail}".rstrip())
         return self
 
 

@@ -68,7 +68,12 @@ poetry run edge-smith engines devices vulkan
 `engines install` downloads the builds listed in `config/engines.toml` for your system,
 checks each archive against the SHA-256 digest published by GitHub, and installs it only if
 everything matches. `engines devices` prints the names llama.cpp gives to your devices
-(`CUDA0`, `Vulkan0`, `Vulkan1`...): you will use them to place models.
+(`CUDA0`, `Vulkan0`, `Vulkan1`...): you will use them to place models. The numbering
+depends on the machine: the discrete GPU is not always number 0.
+
+The `tag` of `engines.toml` pins one llama.cpp build (for example `b11960`), so every
+measurement of a series uses the same engines. Change it on purpose, then run
+`edge-smith engines install --force`; `security audit` reports a floating `latest`.
 
 On Windows, then block the engines in the firewall, from an **administrator** terminal:
 
@@ -90,6 +95,12 @@ example `gemma4-e2b:Q4_K_M`. Only GGUF files from trusted publishers
 (`config/security.toml`) are accepted; each file's fingerprint is recorded in
 `config/models.lock.json` and checked before every benchmark. `datasets prepare` downloads
 WikiText-2, the text llama.cpp uses for its own perplexity figures.
+
+Each enabled model names its files exactly and pins a `revision`, the Hugging Face commit to
+download: a repository can replace its files under the same names. After a first download,
+the revision is in the lock file (`"source": "owner/repo@<revision>"`). To compare
+quantizations, take the candidates and the Q8_0 reference from the same publisher, so that
+fidelity measures the quantization and not two different conversions.
 
 ## 6. The quick start
 
@@ -261,9 +272,17 @@ The audit changes nothing; each line says what to fix. `--deep` also re-hashes e
 
 ## 13. Measuring well
 
-- Plug the charger in and choose the best-performance power mode.
-- Close heavy applications: engine memory is measured system-wide (local programs are
-  measured process by process).
+- Plug the charger in, choose the best-performance power mode, and keep the same mode for
+  every measurement of a series.
+- Free the memory: aim for at least half of the RAM free before measuring, more for an
+  integrated GPU, which borrows system RAM. Close heavy applications; Docker Desktop keeps a
+  WSL virtual machine running, so quit it, then run `wsl --shutdown`. Engine memory is
+  measured system-wide (local programs are measured process by process).
+- Turn off automatic "optimisers" and boosters of the manufacturer's tools: they change
+  priorities and power settings without telling you, so two runs would not be comparable.
+- Do not use the machine while it measures.
+- Write down the conditions (power mode, driver versions, what was closed) in
+  `private/NOTES.md`.
 - Run each measurement at least three times (`-r 3`, the default is 5) and look at the
   standard deviation in the result file.
 - Laptops slow down when hot: let the machine cool between long sweeps.
@@ -277,6 +296,9 @@ The audit changes nothing; each line says what to fix. `--deep` also re-hashes e
 | `the release publishes no SHA-256 digest` | old release: pick a recent `tag` in `engines.toml` |
 | `failed: ... out of memory` | lower `--ngl`, use `--override-tensor`, or a smaller quantization |
 | a GPU is missing from `engines devices` | update the graphics driver; try the `vulkan` engine |
+| `exit code 3221225477 (0xC0000005, access violation...)` | the engine crashed at start: with `sycl`, update the Intel graphics driver |
+| `exit code 3221225781 (0xC0000135, a DLL is missing...)` | reinstall the engine: `edge-smith engines install --force <name>` |
+| `no asset of release ... matches` | the `tag` names a release without binaries: pin a `bNNNNN` build |
 | the commit is refused | the guard found private information: fix the file, never bypass |
 
 ## 15. Disk space

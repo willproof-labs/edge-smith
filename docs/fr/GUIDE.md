@@ -69,7 +69,12 @@ poetry run edge-smith engines devices vulkan
 `engines install` télécharge les builds listées dans `config/engines.toml` pour votre
 système, vérifie chaque archive avec l'empreinte SHA-256 publiée par GitHub et ne l'installe
 que si tout correspond. `engines devices` affiche les noms que llama.cpp donne à vos
-périphériques (`CUDA0`, `Vulkan0`, `Vulkan1`...) : ils servent à placer les modèles.
+périphériques (`CUDA0`, `Vulkan0`, `Vulkan1`...) : ils servent à placer les modèles. La
+numérotation dépend de la machine : le GPU dédié n'est pas toujours le numéro 0.
+
+Le `tag` de `engines.toml` fige une build de llama.cpp (par exemple `b11960`) : toutes les
+mesures d'une série utilisent les mêmes moteurs. Changez-le volontairement, puis lancez
+`edge-smith engines install --force` ; `security audit` signale un `latest` flottant.
 
 Sous Windows, bloquez ensuite les moteurs dans le pare-feu, depuis un terminal
 **administrateur** :
@@ -92,6 +97,13 @@ exemple `gemma4-e2b:Q4_K_M`. Seuls les fichiers GGUF d'éditeurs de confiance
 (`config/security.toml`) sont acceptés ; l'empreinte de chaque fichier est enregistrée dans
 `config/models.lock.json` et vérifiée avant chaque benchmark. `datasets prepare` télécharge
 WikiText-2, le texte qu'utilise llama.cpp pour ses propres mesures de perplexité.
+
+Chaque modèle activé nomme ses fichiers exactement et fige une `revision`, le commit Hugging
+Face à télécharger : un dépôt peut remplacer ses fichiers sous les mêmes noms. Après un
+premier téléchargement, la révision figure dans le verrou
+(`"source": "éditeur/dépôt@<révision>"`). Pour comparer des quantifications, prenez les
+candidates et la référence Q8_0 chez le même éditeur : la fidélité mesure alors la
+quantification, et non deux conversions différentes.
 
 ## 6. Démarrage rapide
 
@@ -270,9 +282,19 @@ fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaqu
 
 ## 13. Bien mesurer
 
-- Branchez le chargeur et choisissez le mode d'alimentation « meilleures performances ».
-- Fermez les applications lourdes : la mémoire des moteurs est mesurée pour tout le système
-  (celle des programmes locaux, processus par processus).
+- Branchez le chargeur, choisissez le mode d'alimentation « meilleures performances » et
+  gardez le même mode pour toutes les mesures d'une série.
+- Libérez la mémoire : visez au moins la moitié de la RAM libre avant de mesurer, davantage
+  pour un GPU intégré, qui emprunte la RAM du système. Fermez les applications lourdes ;
+  Docker Desktop garde une machine virtuelle WSL en marche : quittez-le, puis lancez
+  `wsl --shutdown`. La mémoire des moteurs est mesurée pour tout le système (celle des
+  programmes locaux, processus par processus).
+- Désactivez les « optimiseurs » et « boosters » automatiques des outils du constructeur :
+  ils changent priorités et réglages d'énergie sans le dire, et deux mesures ne seraient
+  plus comparables.
+- N'utilisez pas la machine pendant qu'elle mesure.
+- Notez les conditions (mode d'alimentation, versions des pilotes, ce qui a été fermé) dans
+  `private/NOTES.md`.
 - Répétez chaque mesure au moins trois fois (`-r 3`, 5 par défaut) et regardez l'écart-type
   dans le fichier de résultats.
 - Un portable ralentit quand il chauffe : laissez-le refroidir entre deux longs balayages.
@@ -286,6 +308,9 @@ fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaqu
 | `the release publishes no SHA-256 digest` | ancienne release : choisissez un `tag` récent dans `engines.toml` |
 | `failed: ... out of memory` | baissez `--ngl`, utilisez `--override-tensor` ou une quantification plus petite |
 | un GPU manque dans `engines devices` | mettez à jour le pilote graphique ; essayez le moteur `vulkan` |
+| `exit code 3221225477 (0xC0000005, access violation...)` | le moteur plante au démarrage : avec `sycl`, mettez à jour le pilote graphique Intel |
+| `exit code 3221225781 (0xC0000135, a DLL is missing...)` | réinstallez le moteur : `edge-smith engines install --force <nom>` |
+| `no asset of release ... matches` | le `tag` désigne une release sans binaires : figez une build `bNNNNN` |
 | le commit est refusé | le garde-fou a trouvé une information privée : corrigez le fichier, ne le contournez pas |
 
 ## 15. Espace disque

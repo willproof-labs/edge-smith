@@ -14,6 +14,7 @@ untrusted content, and so is everything it produces.
 | Tampered llama.cpp binary | each archive is checked against the SHA-256 digest GitHub publishes; installation is refused without a digest unless `--allow-unverified`; staging directory swapped in only after every check | `engines/installer.py` |
 | Malicious archive (zip slip) | members with absolute paths, `..`, escaping links or device files are refused | `engines/archive.py` |
 | Booby-trapped model file | only `.gguf` (no executable code, unlike pickle formats); trusted Hugging Face publishers only; other files are deleted | `config/security.toml`, `models/downloader.py` |
+| Upstream change under the same name (engine release, model repository) | the llama.cpp build is pinned by `tag` and each enabled model by `revision`; the audit reports anything still floating | `config/`, `security/audit.py` |
 | Model modified after download | SHA-256, size, source commit and day recorded on first download in `config/models.lock.json` (versioned), checked before every benchmark and by `security audit --deep` | `models/lockfile.py` |
 | Server reachable from the network | `llama-server` always bound to 127.0.0.1; Windows Firewall rules block every engine binary in and out; the audit reports any watched port listening elsewhere | `engines/server.py`, `security/audit.py` |
 | Another local program using your server | random API key in an owner-only file, passed with `--api-key-file`, never on the command line | `app.py` (`init`) |
