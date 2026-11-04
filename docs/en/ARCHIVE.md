@@ -15,8 +15,8 @@ history of your machines.
 
 | Source | Example | Priority |
 |---|---|---|
-| `EDGE_SMITH_RESULTS_ARCHIVE` environment variable | `D:\edge-smith-results` | first |
-| `archive` in `config/results.toml` (versioned) | `../edge-smith-results` | otherwise |
+| `EDGE_SMITH_RESULTS_ARCHIVE` environment variable, set on one machine | `~/lab/edge-smith-results` | used when it is set |
+| `archive` in `config/results.toml`, versioned | `../edge-smith-results` | the default |
 
 Relative paths are resolved against the edge-smith project root, so the default is a
 directory next to the project. The archive must exist: edge-smith never creates it, so a

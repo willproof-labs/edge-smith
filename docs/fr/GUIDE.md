@@ -286,8 +286,8 @@ résultats. Pour utiliser un autre emplacement sur une machine, définissez la v
 d'environnement `EDGE_SMITH_RESULTS_ARCHIVE`, prioritaire sur le fichier :
 
 ```powershell
-$env:EDGE_SMITH_RESULTS_ARCHIVE = "D:\edge-smith-results"
-[Environment]::SetEnvironmentVariable("EDGE_SMITH_RESULTS_ARCHIVE", "D:\edge-smith-results", "User")
+$env:EDGE_SMITH_RESULTS_ARCHIVE = "$HOME\lab\edge-smith-results"
+[Environment]::SetEnvironmentVariable("EDGE_SMITH_RESULTS_ARCHIVE", "$HOME\lab\edge-smith-results", "User")
 ```
 
 La première ligne la définit pour la session PowerShell en cours seulement ; la seconde pour
@@ -296,7 +296,7 @@ variables d'environnement pour votre compte* dans le menu Démarrer. Sous Linux 
 ajoutez la ligne ci-dessous à `~/.profile` ou `~/.zshrc` :
 
 ```bash
-export EDGE_SMITH_RESULTS_ARCHIVE="$HOME/edge-smith-results"
+export EDGE_SMITH_RESULTS_ARCHIVE="$HOME/lab/edge-smith-results"
 ```
 
 La variable vit dans votre compte, jamais dans le dépôt : un chemin absolu contient souvent

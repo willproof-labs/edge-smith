@@ -275,8 +275,8 @@ there. To use another place on one machine, set the `EDGE_SMITH_RESULTS_ARCHIVE`
 environment variable, which takes precedence over the file:
 
 ```powershell
-$env:EDGE_SMITH_RESULTS_ARCHIVE = "D:\edge-smith-results"
-[Environment]::SetEnvironmentVariable("EDGE_SMITH_RESULTS_ARCHIVE", "D:\edge-smith-results", "User")
+$env:EDGE_SMITH_RESULTS_ARCHIVE = "$HOME\lab\edge-smith-results"
+[Environment]::SetEnvironmentVariable("EDGE_SMITH_RESULTS_ARCHIVE", "$HOME\lab\edge-smith-results", "User")
 ```
 
 The first line sets it for the current PowerShell session only; the second sets it for your
@@ -285,7 +285,7 @@ for your account* in the Start menu. On Linux and macOS, add the line below to
 `~/.profile` or `~/.zshrc`:
 
 ```bash
-export EDGE_SMITH_RESULTS_ARCHIVE="$HOME/edge-smith-results"
+export EDGE_SMITH_RESULTS_ARCHIVE="$HOME/lab/edge-smith-results"
 ```
 
 The variable lives in your account, never in the repository: an absolute path often
