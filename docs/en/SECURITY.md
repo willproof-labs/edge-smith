@@ -34,7 +34,7 @@ needed to interpret the measurements**.
 |---|---|---|
 | Machine name, user name, home and repository paths | **never published**: replaced by the alias and by `<host>`, `<user>`, `<home>`, `<repo>` | they identify the machine and the person |
 | Exact computer model, serial number, RAM part numbers, driver versions | `private/hardware-full.json` (never versioned) | useless to compare measurements, useful to track someone |
-| CPU and GPU models, VRAM, RAM size and speed | `results/hardware/<alias>.json` (local, published to the archive with `results publish`), unless `config/privacy.toml` says `publish_hardware = "none"` | needed to compare machines |
+| CPU and GPU models, VRAM, RAM size and speed | `results/hardware/<alias>.json` (local, copied to your archive with `results archive`), unless `config/privacy.toml` says `publish_hardware = "none"` | needed to compare machines |
 | Environment dumps written by third-party tools | masked by key (`redact_json_keys`) and by term | these tools write the whole environment into their reports |
 | Dates | the day only, never the time | the time adds nothing to a comparison |
 
@@ -49,8 +49,8 @@ needed to interpret the measurements**.
    Messages show the file, the line and a label such as `<host>`, never the secret itself.
 3. **At audit time**: `edge-smith security audit` checks the hook, re-reads every versioned file,
    checks result file names and your git identity.
-4. **At publication**: results never enter this repository (`results/` is ignored);
-   `edge-smith results publish` checks every result file again before copying it to the
+4. **At archiving**: results never enter this repository (`results/` is ignored);
+   `edge-smith results archive` checks every result file again before copying it to the
    archive, and copies nothing if one leaks.
 
 ### Git identity

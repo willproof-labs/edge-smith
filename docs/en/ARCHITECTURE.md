@@ -58,7 +58,7 @@ src/edge_smith/
 | `engines` | install verified llama.cpp builds; command lines and output parsing |
 | `models` | resolve `name:QUANT`, fingerprint files, download from trusted publishers |
 | `benchmarks` | speed, fidelity, sweeps, Pareto fronts |
-| `results` | records, JSON Lines storage, redaction, publication to the archive |
+| `results` | records, JSON Lines storage, redaction, copy to the archive |
 | `programs` | local programs: declaration, line protocol, standalone Python host, fingerprints, speed and memory |
 | `security` | read-only audit, commit guard |
 | `report` | Markdown report from the result files |
@@ -74,7 +74,7 @@ flowchart LR
   records --> redactor[Redactor]
   redactor --> store[results/kind/alias.jsonl]
   store --> report[results/REPORT.md]
-  store --> archive[archive, results publish]
+  store --> archive[archive, results archive]
   store --> mlflow[MLflow view, phase 3]
 ```
 
@@ -93,7 +93,7 @@ model, engine and version, placement, metrics, notes. One file per machine and p
 that results measured on a laptop, a phone and a desktop are gathered without conflicts and
 aggregated just by reading every file. The files are the source of truth; `REPORT.md` and
 the MLflow view are rebuilt from them. They stay on the machine until
-`edge-smith results publish` copies them to the archive ([ARCHIVE.md](ARCHIVE.md)).
+`edge-smith results archive` copies them to the archive ([ARCHIVE.md](ARCHIVE.md)).
 
 ## Decision log
 
@@ -182,12 +182,13 @@ process: memory is measured per process tree, a crash never stops edge-smith, an
 function may live in another virtual environment. Program files are fingerprinted on first
 use, like models (D10); the lock stays in `private/` because it names local paths.
 
-### D16. Measure locally, publish deliberately
+### D16. Measure locally, archive deliberately
 
 Results were first versioned with the code, so that several machines could share them. But
 the repository belongs to a named person: an alias hides the machine, not its owner, and a
 public history would expose every measurement and driver change. Results now stay in
-`results/`, which git ignores; `edge-smith results publish` copies what deserves to be kept to
+`results/`, which git ignores; `edge-smith results archive` copies what deserves to be kept to
 a separate archive, after a privacy check. The archive location is a relative default in
 `config/results.toml`, overridden per machine by `EDGE_SMITH_RESULTS_ARCHIVE`, and the
 archive carries a format version: it is the contract with other tools that analyse results.
+Archiving is not publishing: sharing a selection of results with others is a separate step.

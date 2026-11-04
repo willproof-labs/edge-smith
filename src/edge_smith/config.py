@@ -357,7 +357,7 @@ DEFAULT_ARCHIVE = "../edge-smith-results"
 
 @dataclass(frozen=True)
 class ResultsSettings:
-    """Where ``edge-smith results publish`` copies the results.
+    """Where ``edge-smith results archive`` copies the results.
 
     Attributes:
         archive: Archive directory, relative to the project root (or absolute).

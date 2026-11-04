@@ -1,6 +1,6 @@
-# Where "edge-smith results publish" copies the results measured on this machine.
+# Where "edge-smith results archive" copies the results measured on this machine.
 #
-# Results stay in results/, which git ignores: measure as often as you like, then publish
+# Results stay in results/, which git ignores: measure as often as you like, then archive
 # deliberately what deserves to be kept. The archive is a directory that must already exist,
 # typically a clone of a private repository (for example willproof-labs/edge-smith-results);
 # edge-smith never commits or pushes there.

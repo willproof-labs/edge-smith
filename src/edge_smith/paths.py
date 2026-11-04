@@ -54,7 +54,7 @@ class ProjectPaths:
 
     @property
     def results_dir(self) -> Path:
-        """Privacy-filtered results of this machine (local; see ``results publish``)."""
+        """Privacy-filtered results of this machine (local; see ``results archive``)."""
         return self.root / "results"
 
     @property
@@ -69,7 +69,7 @@ class ProjectPaths:
 
     @property
     def results_settings_file(self) -> Path:
-        """Where ``edge-smith results publish`` copies the results (versioned default)."""
+        """Where ``edge-smith results archive`` copies the results (versioned default)."""
         return self.config_dir / "results.toml"
 
     @property

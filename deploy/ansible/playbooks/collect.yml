@@ -1,8 +1,8 @@
 # Multi-device aggregation: bring back the results each machine measured, then rebuild
 # results/REPORT.md on the control node. Each machine lists only the files named after its
 # own alias ("edge-smith results mine"), so a stale copy of another machine's results is never
-# brought back over a fresher one. Publishing stays a deliberate step: review the report,
-# then run "edge-smith results publish" on the control node.
+# brought back over a fresher one. Archiving stays a deliberate step: review the report,
+# then run "edge-smith results archive" on the control node.
 #   ansible-playbook playbooks/collect.yml
 - name: Fetch results from Linux, WSL and macOS machines
   hosts: lab_posix

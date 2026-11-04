@@ -257,8 +257,8 @@ versionné : un chemin absolu peut vous nommer, vous ou votre machine.
 ```powershell
 poetry run edge-smith report
 poetry run edge-smith results mine
-poetry run edge-smith results publish --dry-run
-poetry run edge-smith results publish
+poetry run edge-smith results archive --dry-run
+poetry run edge-smith results archive
 ```
 
 Les résultats sont rangés dans `results/<type>/<alias>.jsonl`, une ligne par mesure et un
@@ -269,7 +269,7 @@ fidélité**, où les lignes marquées ★ forment le front de Pareto (rien d'au
 plus rapide et plus proche de la référence). `results mine` liste les fichiers mesurés par
 cette machine ; le playbook Ansible `collect` s'en sert ([DEPLOYMENT.md](DEPLOYMENT.md)).
 
-`edge-smith results publish` copie les résultats qui méritent d'être gardés vers
+`edge-smith results archive` copie les résultats qui méritent d'être gardés vers
 l'**archive**, un dossier hors du projet, typiquement un clone d'un dépôt privé comme
 `edge-smith-results`. Elle vérifie d'abord chaque fichier et s'arrête si une information
 privée apparaît, n'ajoute que les enregistrements que l'archive n'a pas encore, et reconstruit

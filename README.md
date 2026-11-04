@@ -45,7 +45,7 @@ vision) are meant to plug in as new engines.
 - **Security**: trusted model publishers, GGUF only, fingerprint lock, loopback-only servers,
   firewall rules, read-only audit.
 - **Privacy**: random machine alias, redaction, private inventory, commit guard; results
-  stay on the machine until you publish them to a separate archive.
+  stay on the machine until you archive them separately.
 - **Automation**: GitHub Actions CI/CD, Ansible provisioning and result collection, a
   versioned GitHub project backlog.
 
@@ -69,7 +69,7 @@ poetry run edge-smith quickstart
 | [Security](docs/en/SECURITY.md) | threats, controls, privacy, the audit |
 | [Development](docs/en/DEVELOPMENT.md) | TDD, quality gate, CI/CD, GitHub project |
 | [Deployment](docs/en/DEPLOYMENT.md) | Ansible on several machines |
-| [Results archive](docs/en/ARCHIVE.md) | where results are published, and their format |
+| [Results archive](docs/en/ARCHIVE.md) | where results are archived, and their format |
 | [Upgrades](docs/en/UPGRADES.md) | what needs more hardware, and which |
 | [Contributing](CONTRIBUTING.md) | how to propose a change |
 

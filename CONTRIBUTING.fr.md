@@ -49,7 +49,7 @@ disent par une ligne `Co-Authored-By`, et la checklist des pull requests demande
 ## Partager des résultats
 
 Les résultats ne sont pas versionnés dans ce dépôt : `results/` reste sur chaque machine.
-Pour les garder, lancez `edge-smith results publish`, qui vérifie qu'ils ne contiennent rien
+Pour les garder, lancez `edge-smith results archive`, qui vérifie qu'ils ne contiennent rien
 de privé et les copie dans votre archive de résultats (voir
 [docs/fr/ARCHIVE.md](docs/fr/ARCHIVE.md)). Pour partager des résultats avec le projet,
 ouvrez une issue en décrivant la machine et les conditions.

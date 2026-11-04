@@ -48,8 +48,8 @@ Les modèles de langage sont mesurés aujourd'hui avec llama.cpp ; d'autres fami
 - **Sécurité** : éditeurs de modèles de confiance, GGUF uniquement, verrou d'empreintes,
   serveurs limités à l'adresse locale, règles de pare-feu, audit en lecture seule.
 - **Confidentialité** : alias de machine aléatoire, nettoyage, inventaire privé, garde-fou de
-  commit ; les résultats restent sur la machine jusqu'à leur publication dans une archive
-  séparée.
+  commit ; les résultats restent sur la machine jusqu'à ce que vous les archiviez à
+  part.
 - **Automatisation** : CI/CD GitHub Actions, déploiement et collecte des résultats avec
   Ansible, backlog de projet GitHub versionné.
 
@@ -73,7 +73,7 @@ poetry run edge-smith quickstart
 | [Sécurité](docs/fr/SECURITY.md) | menaces, parades, confidentialité, l'audit |
 | [Développement](docs/fr/DEVELOPMENT.md) | TDD, contrôle qualité, CI/CD, projet GitHub |
 | [Déploiement](docs/fr/DEPLOYMENT.md) | Ansible sur plusieurs machines |
-| [Archive des résultats](docs/fr/ARCHIVE.md) | où les résultats sont publiés, et leur format |
+| [Archive des résultats](docs/fr/ARCHIVE.md) | où les résultats sont archivés, et leur format |
 | [Mises à niveau](docs/fr/UPGRADES.md) | ce qui demande plus de matériel, et lequel |
 | [Contribuer](CONTRIBUTING.fr.md) | comment proposer un changement |
 

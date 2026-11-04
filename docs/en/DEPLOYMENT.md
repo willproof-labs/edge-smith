@@ -60,7 +60,7 @@ ansible-playbook playbooks/collect.yml
 Each machine prints the files it measured itself (`edge-smith results mine`); only those are
 fetched into the control node's `results/`, so a stale copy of another machine's file never
 overwrites a fresher one. The report is then rebuilt. Review it, then run
-`edge-smith results publish` on the control node to copy the results to the archive
+`edge-smith results archive` on the control node to copy the results to the archive
 ([ARCHIVE.md](ARCHIVE.md)).
 
 ## Windows specifics
