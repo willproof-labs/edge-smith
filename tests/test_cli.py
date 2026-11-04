@@ -102,7 +102,7 @@ def test_every_documented_command_parses() -> None:
         ["security", "install-hook"],
         ["guard", "--staged"],
         ["quickstart", "--dry-run"],
-        ["results", "publish", "--dry-run"],
+        ["results", "archive", "--dry-run"],
         ["programs", "list"],
         ["programs", "trust", "word-stats"],
         ["bench", "program", "word-stats", "--inputs", "inputs.jsonl", "--limit", "100"],
@@ -315,12 +315,12 @@ def test_programs_list_shows_each_program_and_its_fingerprint_state(
     assert "not yet fingerprinted" in text
 
 
-def test_results_publish_fills_the_archive_and_rebuilds_its_report(project: ProjectPaths) -> None:
+def test_results_archive_fills_the_archive_and_rebuilds_its_report(project: ProjectPaths) -> None:
     archive = project.root.parent / "edge-smith-results"  # the default: a sibling directory
     archive.mkdir()
     run(project, ["hardware"])
 
-    code, text = run(project, ["results", "publish"])
+    code, text = run(project, ["results", "archive"])
 
     assert code == 0, text
     assert "new record" in text

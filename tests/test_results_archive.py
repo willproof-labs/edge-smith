@@ -1,4 +1,4 @@
-"""Tests for edge_smith.results.archive: measure locally, publish deliberately (#36)."""
+"""Tests for edge_smith.results.archive: measure locally, archive deliberately (#36)."""
 
 from __future__ import annotations
 
@@ -92,9 +92,11 @@ def test_the_lab_configuration_keeps_a_relative_default() -> None:
     assert ":" not in archive  # no Windows drive letter: an absolute path can name the user
 
 
-# --- publishing ----------------------------------------------------------------------------
-def test_publish_copies_results_and_marks_the_archive_format(results: Path, archive: Path) -> None:
-    summary = ResultArchive(archive, REDACTOR).publish(results)
+# --- archiving -----------------------------------------------------------------------------
+def test_archiving_copies_results_and_marks_the_archive_format(
+    results: Path, archive: Path
+) -> None:
+    summary = ResultArchive(archive, REDACTOR).add(results)
 
     assert (summary.files, summary.new_records) == (2, 1)
     assert (archive / "speed" / "machine-a1.jsonl").read_text(encoding="utf-8") == SPEED_1 + "\n"
@@ -106,13 +108,13 @@ def test_publish_copies_results_and_marks_the_archive_format(results: Path, arch
     assert marker["format"] == FORMAT_VERSION
 
 
-def test_publishing_again_adds_only_new_records(results: Path, archive: Path) -> None:
-    publisher = ResultArchive(archive, REDACTOR)
-    publisher.publish(results)
+def test_archiving_again_adds_only_new_records(results: Path, archive: Path) -> None:
+    archiver = ResultArchive(archive, REDACTOR)
+    archiver.add(results)
     with (results / "speed" / "machine-a1.jsonl").open("a", encoding="utf-8") as stream:
         stream.write(SPEED_2 + "\n")
 
-    summary = publisher.publish(results)
+    summary = archiver.add(results)
 
     lines = (archive / "speed" / "machine-a1.jsonl").read_text(encoding="utf-8").splitlines()
     assert lines == [SPEED_1, SPEED_2]
@@ -120,7 +122,7 @@ def test_publishing_again_adds_only_new_records(results: Path, archive: Path) ->
 
 
 def test_a_dry_run_changes_nothing(results: Path, archive: Path) -> None:
-    summary = ResultArchive(archive, REDACTOR).publish(results, dry_run=True)
+    summary = ResultArchive(archive, REDACTOR).add(results, dry_run=True)
 
     assert summary.new_records == 1
     assert list(archive.iterdir()) == []
@@ -128,14 +130,14 @@ def test_a_dry_run_changes_nothing(results: Path, archive: Path) -> None:
 
 def test_a_missing_archive_is_not_created_silently(results: Path, tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match=ARCHIVE_VARIABLE):
-        ResultArchive(tmp_path / "typo", REDACTOR).publish(results)
+        ResultArchive(tmp_path / "typo", REDACTOR).add(results)
 
 
-def test_private_information_stops_the_publication(results: Path, archive: Path) -> None:
+def test_private_information_stops_the_archiving(results: Path, archive: Path) -> None:
     write_file(results / "speed" / "machine-a1.jsonl", '{"notes": "built on ALICE-LAPTOP"}\n')
 
     with pytest.raises(PrivacyError) as error:
-        ResultArchive(archive, REDACTOR).publish(results)
+        ResultArchive(archive, REDACTOR).add(results)
 
     assert "speed/machine-a1.jsonl" in str(error.value)
     assert "<host>" in str(error.value)
@@ -147,4 +149,4 @@ def test_an_archive_in_another_format_is_refused(results: Path, archive: Path) -
     write_file(archive / FORMAT_FILE, json.dumps({"format": FORMAT_VERSION + 1}))
 
     with pytest.raises(ConfigError, match="format"):
-        ResultArchive(archive, REDACTOR).publish(results)
+        ResultArchive(archive, REDACTOR).add(results)
