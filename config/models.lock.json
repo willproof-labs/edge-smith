@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "files": {
+    "gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf": {
+      "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8",
+      "size": 3106738272,
+      "source": "unsloth/gemma-4-E2B-it-GGUF@0314792d7f1f7e229411f620751375812bb9faf2",
+      "recorded": "2026-11-03"
+    },
+    "gemma4-e2b/gemma-4-E2B-it-Q8_0.gguf": {
+      "sha256": "605d3c2647d7c58c1e4b5375ccb5702acf94c2611b4c8d4877812f8fdd32d053",
+      "size": 5048352864,
+      "source": "unsloth/gemma-4-E2B-it-GGUF@0314792d7f1f7e229411f620751375812bb9faf2",
+      "recorded": "2026-11-03"
+    }
+  }
+}
