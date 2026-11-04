@@ -109,6 +109,15 @@ def test_every_cli_command_is_documented_in_both_guides() -> None:
 def test_large_data_directories_are_ignored_only_at_the_root() -> None:
     # Regression: an unanchored "models/" also ignored src/edge_smith/models/.
     rules = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
-    for name in ("engines", "models", "datasets"):
+    for name in ("engines", "models", "datasets", "results"):
         assert f"/{name}/" in rules
         assert f"{name}/" not in rules
+
+
+def test_the_results_archive_is_documented_in_both_languages() -> None:
+    for page in (EN / "GUIDE.md", FR / "GUIDE.md"):
+        text = page.read_text(encoding="utf-8")
+        assert "EDGE_SMITH_RESULTS_ARCHIVE" in text, page
+        assert "edge-smith results publish" in text, page
+    for page in (EN / "ARCHIVE.md", FR / "ARCHIVE.md"):
+        assert "edge-smith-archive.json" in page.read_text(encoding="utf-8"), page
