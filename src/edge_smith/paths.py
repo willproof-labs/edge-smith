@@ -54,7 +54,7 @@ class ProjectPaths:
 
     @property
     def results_dir(self) -> Path:
-        """Published, privacy-filtered benchmark results (versioned)."""
+        """Privacy-filtered results of this machine (local; see ``results publish``)."""
         return self.root / "results"
 
     @property
@@ -66,6 +66,11 @@ class ProjectPaths:
     def model_lock_file(self) -> Path:
         """SHA-256 fingerprints of every model file, recorded on first download."""
         return self.config_dir / "models.lock.json"
+
+    @property
+    def results_settings_file(self) -> Path:
+        """Where ``edge-smith results publish`` copies the results (versioned default)."""
+        return self.config_dir / "results.toml"
 
     @property
     def programs_file(self) -> Path:

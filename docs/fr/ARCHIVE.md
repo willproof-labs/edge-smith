@@ -1,0 +1,94 @@
+# Archive des résultats
+
+*[English version](../en/ARCHIVE.md)*
+
+## Pourquoi une archive
+
+Les mesures restent sur la machine qui les a faites, dans `results/`, que git ignore : vous
+pouvez mesurer aussi souvent que vous voulez, y compris des essais ratés ou bruités. Publier
+est un geste délibéré. `edge-smith results publish` copie les résultats qui méritent d'être
+gardés vers une **archive**, un dossier hors du projet, typiquement un clone d'un dépôt privé
+comme `edge-smith-results`. Le dépôt du code peut alors être public sans emporter l'historique
+de vos machines.
+
+## Où elle se trouve
+
+| Source | Exemple | Priorité |
+|---|---|---|
+| variable d'environnement `EDGE_SMITH_RESULTS_ARCHIVE` | `D:\edge-smith-results` | d'abord |
+| `archive` dans `config/results.toml` (versionné) | `../edge-smith-results` | sinon |
+
+Les chemins relatifs partent de la racine du projet edge-smith : par défaut, l'archive est un
+dossier voisin du projet. L'archive doit exister : edge-smith ne la crée jamais, et une faute
+de frappe ne disperse donc jamais de résultats dans un dossier égaré. Le
+[guide](GUIDE.md) explique comment définir la variable.
+
+## Organisation
+
+```text
+edge-smith-results/
+  edge-smith-archive.json     format version, written by edge-smith
+  REPORT.md                   rebuilt from the archive at each publication
+  hardware/<alias>.json       public summary of each machine
+  speed/<alias>.jsonl         one measurement per line
+  fidelity/<alias>.jsonl
+  program/<alias>.jsonl
+```
+
+Un fichier par machine et par type : plusieurs machines publient dans la même archive sans
+conflit. La publication fusionne les fichiers JSON Lines ligne par ligne : publier deux fois
+n'ajoute rien.
+
+## Enregistrements
+
+Chaque ligne d'un fichier `.jsonl` est un objet JSON :
+
+| Champ | Signification |
+|---|---|
+| `kind` | `speed`, `fidelity` ou `program` |
+| `machine` | l'alias de la machine, jamais son vrai nom |
+| `day` | jour ISO de la mesure ; l'heure n'est jamais publiée |
+| `model` | référence du modèle (`gemma4-e2b:Q4_K_M`) ou nom du programme |
+| `engine`, `engine_version` | backend et build de llama.cpp, ou type et empreinte du programme |
+| `placement` | comment le travail a été placé (périphériques, répartitions, fils) ou quelles entrées ont servi |
+| `metrics` | valeurs mesurées, `null` quand une valeur n'a pas pu être mesurée |
+| `hardware` | résumé matériel public, ou `null` |
+| `notes` | texte libre ; `failed: ...` signale une mesure qui a échoué |
+
+Principales métriques par type :
+
+| Type | Métriques |
+|---|---|
+| `speed` | `pp_tokens_per_s`, `tg_tokens_per_s`, `pp_stddev`, `tg_stddev`, `vram_peak_mb`, `ram_peak_mb` |
+| `fidelity` | `ppl`, `kld`, `same_top_p` (avec `reference` et `chunks` dans `placement`) |
+| `program` | `n_inputs`, `first_response_s`, `latency_p50_ms`, `latency_p95_ms`, `throughput_per_s`, `total_s`, `peak_rss_mb` |
+
+`hardware/<alias>.json` contient l'`alias`, la famille d'`os` et, sauf si la politique de
+confidentialité l'interdit, `cpu`, `ram` et `gpus`.
+
+## Version du format
+
+`edge-smith-archive.json` nomme l'organisation de l'archive :
+
+```json
+{
+  "format": 1,
+  "producer": "edge-smith"
+}
+```
+
+Le numéro ne change que si l'organisation ou le sens d'un champ change d'une façon qui
+tromperait un lecteur ; ajouter un champ ne le change pas. edge-smith refuse de publier dans
+une archive d'un autre format.
+
+## Lire l'archive depuis un autre outil
+
+Un outil qui analyse les résultats, par exemple pour recommander un modèle selon l'appareil,
+n'a besoin que de l'archive, pas d'edge-smith :
+
+1. trouver l'archive grâce à `EDGE_SMITH_RESULTS_ARCHIVE` ;
+2. vérifier que `edge-smith-archive.json` annonce un format qu'il comprend ;
+3. lire chaque fichier `*/*.jsonl` ligne par ligne, en ignorant les champs qu'il ne connaît
+   pas.
+
+Il doit considérer l'archive en lecture seule : edge-smith est son seul rédacteur.

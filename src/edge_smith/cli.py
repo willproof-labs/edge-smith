@@ -175,6 +175,13 @@ def _add_bench_commands(subparsers: Any) -> None:
         required=True
     )
     _command(results, "mine", "files measured by this machine", lambda app, a: app.results_mine())
+    publish = _command(
+        results,
+        "publish",
+        "copy the results to the archive",
+        lambda app, a: app.results_publish(a.dry_run),
+    )
+    publish.add_argument("--dry-run", action="store_true", help="only count what would be added")
     quick = _command(
         subparsers, "quickstart", "first complete run", lambda app, a: app.quickstart(a.dry_run)
     )

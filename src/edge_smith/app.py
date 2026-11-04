@@ -31,6 +31,7 @@ from edge_smith.config import (
     load_engine_catalog,
     load_model_catalog,
     load_privacy_policy,
+    load_results_settings,
     load_security_policy,
 )
 from edge_smith.engines.installer import EngineInstaller, EngineManifest, InstallStatus
@@ -51,6 +52,7 @@ from edge_smith.programs.lock import ProgramLock
 from edge_smith.programs.session import minimal_environment
 from edge_smith.programs.spec import ProgramCatalog, load_program_catalog
 from edge_smith.report.markdown import MarkdownReport
+from edge_smith.results.archive import ResultArchive, resolve_archive
 from edge_smith.results.privacy import MachineIdentity, Redactor, SensitiveTerms
 from edge_smith.results.store import ResultStore
 from edge_smith.security.audit import SecurityAudit, Status
@@ -251,7 +253,7 @@ class EdgeSmith:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(self.redactor.data(summary), indent=2) + "\n", "utf-8")
         self.out("Full inventory (private, never versioned): private/hardware-full.json")
-        self.out(f"Public summary (versioned): results/hardware/{target.name}")
+        self.out(f"Public summary: results/hardware/{target.name} (see 'results publish')")
         if report.facts.on_ac_power is False:
             self.out("warning: running on battery; plug the charger in before benchmarking")
         return 0
@@ -511,6 +513,25 @@ class EdgeSmith:
         )
         for name in files:
             self.out(name)
+        return 0
+
+    def results_publish(self, dry_run: bool = False) -> int:
+        """Copy the local results to the archive, then rebuild the archive's report."""
+        settings = load_results_settings(self.paths.results_settings_file)
+        archive = resolve_archive(self.paths.root, settings, self.environ)
+        summary = ResultArchive(archive, self.redactor).publish(
+            self.paths.results_dir, dry_run=dry_run
+        )
+        verb = "would add" if dry_run else "added"
+        self.out(
+            f"{summary.files} result file(s) checked, {verb} {summary.new_records} new "
+            f"record(s) to {archive}"
+        )
+        if dry_run:
+            return 0
+        report = MarkdownReport(ResultStore(archive, self.redactor), archive / "hardware")
+        (archive / "REPORT.md").write_text(report.render(), encoding="utf-8")
+        self.out("Report written: REPORT.md in the archive. Review it, then commit there.")
         return 0
 
     def quickstart(self, dry_run: bool = False) -> int:
