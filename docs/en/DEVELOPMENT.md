@@ -27,6 +27,19 @@ edge-smith follows the rules of WillProof Labs, described in the organization's
 `scripts/commit_conventions.py` is a copy of the organization's checker, used by the
 commit-msg hook; the CI checks the same rules on every pull request.
 
+GitHub's *Rebase and merge* rewrites the commits on `main`: same content, new identifiers.
+`git branch -d` then refuses to delete the local branch, which looks unmerged. Check that
+nothing differs, then delete it:
+
+```powershell
+git switch main
+git pull --prune
+git diff main type/12-description
+git branch -D type/12-description
+```
+
+Delete with `-D` only when `git diff` prints nothing.
+
 ## Test-driven development
 
 Every change follows the same cycle:
@@ -135,9 +148,11 @@ the organization.
 
 ## Going public
 
-edge-smith stays private until a first version runs on real hardware. Then:
+edge-smith stays private until a first version runs on real hardware and results can no
+longer enter the repository (#36). Then:
 
-- [ ] add the `LICENSE` file
+- [ ] check that no result file was ever committed: `git log --all -- results/` prints nothing
+- [ ] choose the license (Apache-2.0 is proposed) and add the `LICENSE` file
 - [ ] protect `main`: pull requests only, checks required
 - [ ] uncomment the badges block of both READMEs
 - [ ] list edge-smith on the organization's home page, in both languages

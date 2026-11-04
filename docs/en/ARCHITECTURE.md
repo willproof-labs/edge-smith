@@ -41,7 +41,7 @@ src/edge_smith/
   engines/    release.py  archive.py  installer.py  llama_cpp.py  server.py
   models/     registry.py  lockfile.py  downloader.py
   benchmarks/ datasets.py  memory.py  speed.py  fidelity.py  placement.py  pareto.py
-  results/    record.py  store.py  privacy.py
+  results/    record.py  store.py  privacy.py  archive.py
   programs/   spec.py  session.py  host.py  lock.py  bench.py
   security/   audit.py  commit_guard.py  hooks.py
   report/     markdown.py
@@ -58,7 +58,7 @@ src/edge_smith/
 | `engines` | install verified llama.cpp builds; command lines and output parsing |
 | `models` | resolve `name:QUANT`, fingerprint files, download from trusted publishers |
 | `benchmarks` | speed, fidelity, sweeps, Pareto fronts |
-| `results` | records, JSON Lines storage, redaction |
+| `results` | records, JSON Lines storage, redaction, publication to the archive |
 | `programs` | local programs: declaration, line protocol, standalone Python host, fingerprints, speed and memory |
 | `security` | read-only audit, commit guard |
 | `report` | Markdown report from the result files |
@@ -74,6 +74,7 @@ flowchart LR
   records --> redactor[Redactor]
   redactor --> store[results/kind/alias.jsonl]
   store --> report[results/REPORT.md]
+  store --> archive[archive, results publish]
   store --> mlflow[MLflow view, phase 3]
 ```
 
@@ -89,9 +90,10 @@ is bound to 127.0.0.1, and no container receives the Docker socket.
 
 `results/<kind>/<alias>.jsonl` holds one JSON record per line: kind, machine alias, day,
 model, engine and version, placement, metrics, notes. One file per machine and per kind means
-that results measured on a laptop, a phone and a desktop are committed without merge
-conflicts and aggregated just by reading every file. The files are the source of truth;
-`REPORT.md` and the MLflow view are rebuilt from them.
+that results measured on a laptop, a phone and a desktop are gathered without conflicts and
+aggregated just by reading every file. The files are the source of truth; `REPORT.md` and
+the MLflow view are rebuilt from them. They stay on the machine until
+`edge-smith results publish` copies them to the archive ([ARCHIVE.md](ARCHIVE.md)).
 
 ## Decision log
 
@@ -179,3 +181,13 @@ A Python function is served by a standalone, standard-library-only host script i
 process: memory is measured per process tree, a crash never stops edge-smith, and the
 function may live in another virtual environment. Program files are fingerprinted on first
 use, like models (D10); the lock stays in `private/` because it names local paths.
+
+### D16. Measure locally, publish deliberately
+
+Results were first versioned with the code, so that several machines could share them. But
+the repository belongs to a named person: an alias hides the machine, not its owner, and a
+public history would expose every measurement and driver change. Results now stay in
+`results/`, which git ignores; `edge-smith results publish` copies what deserves to be kept to
+a separate archive, after a privacy check. The archive location is a relative default in
+`config/results.toml`, overridden per machine by `EDGE_SMITH_RESULTS_ARCHIVE`, and the
+archive carries a format version: it is the contract with other tools that analyse results.

@@ -60,7 +60,8 @@ ansible-playbook playbooks/collect.yml
 Chaque machine affiche les fichiers qu'elle a mesurés elle-même (`edge-smith results mine`) ;
 seuls ceux-là sont rapatriés dans le `results/` du nœud de contrôle : une copie périmée du
 fichier d'une autre machine n'écrase donc jamais une version plus récente. Le rapport est
-ensuite reconstruit. Relisez-le, lancez `edge-smith guard --all`, puis committez.
+ensuite reconstruit. Relisez-le, puis lancez `edge-smith results publish` sur le nœud de
+contrôle pour copier les résultats dans l'archive ([ARCHIVE.md](ARCHIVE.md)).
 
 ## Particularités de Windows
 

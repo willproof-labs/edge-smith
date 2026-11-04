@@ -1,0 +1,12 @@
+# Where "edge-smith results publish" copies the results measured on this machine.
+#
+# Results stay in results/, which git ignores: measure as often as you like, then publish
+# deliberately what deserves to be kept. The archive is a directory that must already exist,
+# typically a clone of a private repository (for example willproof-labs/edge-smith-results);
+# edge-smith never commits or pushes there.
+#
+# The path is relative to the project root. Keep it relative: this file is versioned, and an
+# absolute path can name you or your machine. To use another place on one machine, set the
+# EDGE_SMITH_RESULTS_ARCHIVE environment variable instead (see the guide).
+
+archive = "../edge-smith-results"

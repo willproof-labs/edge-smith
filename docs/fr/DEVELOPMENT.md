@@ -30,6 +30,19 @@ l'organisation :
 `scripts/commit_conventions.py` est une copie du vérificateur de l'organisation, utilisée
 par le hook commit-msg ; la CI vérifie les mêmes règles sur chaque pull request.
 
+Le *Rebase and merge* de GitHub réécrit les commits sur `main` : même contenu, nouveaux
+identifiants. `git branch -d` refuse alors de supprimer la branche locale, qui semble non
+fusionnée. Vérifiez que rien ne diffère, puis supprimez-la :
+
+```powershell
+git switch main
+git pull --prune
+git diff main type/12-description
+git branch -D type/12-description
+```
+
+Ne supprimez avec `-D` que si `git diff` n'affiche rien.
+
 ## Développement piloté par les tests (TDD)
 
 Chaque changement suit le même cycle :
@@ -145,10 +158,12 @@ checklist des pull requests viennent de l'organisation.
 
 ## Rendre public
 
-edge-smith reste privé jusqu'à une première version qui tourne sur du vrai matériel.
-Ensuite :
+edge-smith reste privé jusqu'à une première version qui tourne sur du vrai matériel, et tant
+que des résultats peuvent entrer dans le dépôt (#36). Ensuite :
 
-- [ ] ajouter le fichier `LICENSE`
+- [ ] vérifier qu'aucun fichier de résultats n'a jamais été committé :
+  `git log --all -- results/` n'affiche rien
+- [ ] choisir la licence (Apache-2.0 est proposée) et ajouter le fichier `LICENSE`
 - [ ] protéger `main` : pull requests seulement, vérifications obligatoires
 - [ ] décommenter le bloc de badges des deux README
 - [ ] ajouter edge-smith à la page d'accueil de l'organisation, dans les deux langues

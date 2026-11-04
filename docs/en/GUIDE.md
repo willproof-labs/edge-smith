@@ -247,15 +247,51 @@ you or your machine.
 ```powershell
 poetry run edge-smith report
 poetry run edge-smith results mine
+poetry run edge-smith results publish --dry-run
+poetry run edge-smith results publish
 ```
 
 Results are stored in `results/<kind>/<alias>.jsonl`, one line per measurement and one file
-per machine, so several machines can commit their results without conflicts.
-`edge-smith report` rebuilds `results/REPORT.md`: speed per machine, fidelity per
-quantization, local programs, and the **speed / fidelity trade-off**, where the rows marked ★ form the
-Pareto front (nothing else is both faster and closer to the reference). `results mine`
-lists the files measured by this machine; the Ansible `collect` playbook uses it
-([DEPLOYMENT.md](DEPLOYMENT.md)).
+per machine. This directory stays on the machine: git ignores it, so you can measure as
+often as you like. `edge-smith report` rebuilds `results/REPORT.md`: speed per machine,
+fidelity per quantization, local programs, and the **speed / fidelity trade-off**, where the
+rows marked ★ form the Pareto front (nothing else is both faster and closer to the
+reference). `results mine` lists the files measured by this machine; the Ansible `collect`
+playbook uses it ([DEPLOYMENT.md](DEPLOYMENT.md)).
+
+`edge-smith results publish` copies the results that deserve to be kept to the **archive**,
+a directory outside the project, typically a clone of a private repository such as
+`edge-smith-results`. It checks every file for private information first and stops if one
+leaks, adds only the records the archive does not have yet, and rebuilds the archive's
+`REPORT.md`. It never commits nor pushes: review the archive, then commit there.
+`--dry-run` only counts what would be added. The archive layout, which other tools can
+rely on, is described in [ARCHIVE.md](ARCHIVE.md).
+
+### Where the archive is
+
+By default the archive is `../edge-smith-results`, a directory next to the project, as set
+in `config/results.toml`. Create it once, for example by cloning your results repository
+there. To use another place on one machine, set the `EDGE_SMITH_RESULTS_ARCHIVE`
+environment variable, which takes precedence over the file:
+
+```powershell
+$env:EDGE_SMITH_RESULTS_ARCHIVE = "D:\edge-smith-results"
+[Environment]::SetEnvironmentVariable("EDGE_SMITH_RESULTS_ARCHIVE", "D:\edge-smith-results", "User")
+```
+
+The first line sets it for the current PowerShell session only; the second sets it for your
+account (open a new terminal afterwards). Windows also offers *Edit environment variables
+for your account* in the Start menu. On Linux and macOS, add the line below to
+`~/.profile` or `~/.zshrc`:
+
+```bash
+export EDGE_SMITH_RESULTS_ARCHIVE="$HOME/edge-smith-results"
+```
+
+The variable lives in your account, never in the repository: an absolute path often
+contains your user name. It is also the contract with other tools: a program that analyses
+the results, for example to recommend a model for a device, reads the archive through the
+same variable and does not need edge-smith.
 
 ## 12. Security checks
 

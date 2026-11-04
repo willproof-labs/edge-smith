@@ -346,3 +346,28 @@ def load_model_catalog(path: Path) -> ModelCatalog:
     if duplicates:
         raise ConfigError(f"{path.name}: duplicated model names: {', '.join(duplicates)}")
     return ModelCatalog(models=models)
+
+
+# ---------------------------------------------------------------------------
+# results.toml
+# ---------------------------------------------------------------------------
+#: Where results are published by default: a sibling of the project, never an absolute path.
+DEFAULT_ARCHIVE = "../edge-smith-results"
+
+
+@dataclass(frozen=True)
+class ResultsSettings:
+    """Where ``edge-smith results publish`` copies the results.
+
+    Attributes:
+        archive: Archive directory, relative to the project root (or absolute).
+    """
+
+    archive: str = DEFAULT_ARCHIVE
+
+
+def load_results_settings(path: Path) -> ResultsSettings:
+    """Load ``results.toml``; a missing file means the default archive."""
+    if not path.is_file():
+        return ResultsSettings()
+    return ResultsSettings(archive=read_toml(path).string("archive", DEFAULT_ARCHIVE))

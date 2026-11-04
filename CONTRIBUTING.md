@@ -47,8 +47,10 @@ how it was checked. A human reviews and owns every change.
 
 ## Sharing results
 
-Results are welcome: run a sweep, check `results/REPORT.md`, run `edge-smith guard --all`, and
-commit only your own `results/<kind>/<alias>.jsonl` files.
+Results are not versioned in this repository: `results/` stays on each machine. To keep
+them, run `edge-smith results publish`, which checks them for private information and copies
+them to your results archive (see [docs/en/ARCHIVE.md](docs/en/ARCHIVE.md)). To share
+results with the project, open an issue and describe the machine and the conditions.
 
 ## Security
 

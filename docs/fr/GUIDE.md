@@ -257,15 +257,52 @@ versionné : un chemin absolu peut vous nommer, vous ou votre machine.
 ```powershell
 poetry run edge-smith report
 poetry run edge-smith results mine
+poetry run edge-smith results publish --dry-run
+poetry run edge-smith results publish
 ```
 
 Les résultats sont rangés dans `results/<type>/<alias>.jsonl`, une ligne par mesure et un
-fichier par machine : plusieurs machines peuvent committer leurs résultats sans conflit.
-`edge-smith report` reconstruit `results/REPORT.md` : vitesse par machine, fidélité par
-quantification, programmes locaux, et le **compromis vitesse / fidélité**, où les lignes marquées ★ forment le
-front de Pareto (rien d'autre n'est à la fois plus rapide et plus proche de la référence).
-`results mine` liste les fichiers mesurés par cette machine ; le playbook Ansible `collect`
-s'en sert ([DEPLOYMENT.md](DEPLOYMENT.md)).
+fichier par machine. Ce dossier reste sur la machine : git l'ignore, vous pouvez donc mesurer
+aussi souvent que vous voulez. `edge-smith report` reconstruit `results/REPORT.md` : vitesse
+par machine, fidélité par quantification, programmes locaux, et le **compromis vitesse /
+fidélité**, où les lignes marquées ★ forment le front de Pareto (rien d'autre n'est à la fois
+plus rapide et plus proche de la référence). `results mine` liste les fichiers mesurés par
+cette machine ; le playbook Ansible `collect` s'en sert ([DEPLOYMENT.md](DEPLOYMENT.md)).
+
+`edge-smith results publish` copie les résultats qui méritent d'être gardés vers
+l'**archive**, un dossier hors du projet, typiquement un clone d'un dépôt privé comme
+`edge-smith-results`. Elle vérifie d'abord chaque fichier et s'arrête si une information
+privée apparaît, n'ajoute que les enregistrements que l'archive n'a pas encore, et reconstruit
+le `REPORT.md` de l'archive. Elle ne committe et ne pousse jamais rien : relisez l'archive,
+puis committez-la. `--dry-run` compte seulement ce qui serait ajouté. L'organisation de
+l'archive, sur laquelle d'autres outils peuvent s'appuyer, est décrite dans
+[ARCHIVE.md](ARCHIVE.md).
+
+### Où se trouve l'archive
+
+Par défaut, l'archive est `../edge-smith-results`, un dossier voisin du projet, comme
+l'indique `config/results.toml`. Créez-le une fois, par exemple en y clonant votre dépôt de
+résultats. Pour utiliser un autre emplacement sur une machine, définissez la variable
+d'environnement `EDGE_SMITH_RESULTS_ARCHIVE`, prioritaire sur le fichier :
+
+```powershell
+$env:EDGE_SMITH_RESULTS_ARCHIVE = "D:\edge-smith-results"
+[Environment]::SetEnvironmentVariable("EDGE_SMITH_RESULTS_ARCHIVE", "D:\edge-smith-results", "User")
+```
+
+La première ligne la définit pour la session PowerShell en cours seulement ; la seconde pour
+votre compte (ouvrez ensuite un nouveau terminal). Windows propose aussi *Modifier les
+variables d'environnement pour votre compte* dans le menu Démarrer. Sous Linux et macOS,
+ajoutez la ligne ci-dessous à `~/.profile` ou `~/.zshrc` :
+
+```bash
+export EDGE_SMITH_RESULTS_ARCHIVE="$HOME/edge-smith-results"
+```
+
+La variable vit dans votre compte, jamais dans le dépôt : un chemin absolu contient souvent
+votre nom d'utilisateur. C'est aussi le contrat avec d'autres outils : un programme qui
+analyse les résultats, par exemple pour recommander un modèle selon l'appareil, lit l'archive
+par la même variable et n'a pas besoin d'edge-smith.
 
 ## 12. Contrôles de sécurité
 

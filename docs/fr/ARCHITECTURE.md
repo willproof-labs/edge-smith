@@ -41,7 +41,7 @@ src/edge_smith/
   engines/    release.py  archive.py  installer.py  llama_cpp.py  server.py
   models/     registry.py  lockfile.py  downloader.py
   benchmarks/ datasets.py  memory.py  speed.py  fidelity.py  placement.py  pareto.py
-  results/    record.py  store.py  privacy.py
+  results/    record.py  store.py  privacy.py  archive.py
   programs/   spec.py  session.py  host.py  lock.py  bench.py
   security/   audit.py  commit_guard.py  hooks.py
   report/     markdown.py
@@ -58,7 +58,7 @@ src/edge_smith/
 | `engines` | installer des builds vérifiées de llama.cpp ; lignes de commande et analyse des sorties |
 | `models` | résoudre `nom:QUANT`, prendre l'empreinte des fichiers, télécharger chez des éditeurs de confiance |
 | `benchmarks` | vitesse, fidélité, balayages, fronts de Pareto |
-| `results` | enregistrements, stockage JSON Lines, nettoyage |
+| `results` | enregistrements, stockage JSON Lines, nettoyage, publication dans l'archive |
 | `programs` | programmes locaux : déclaration, protocole par lignes, hôte Python autonome, empreintes, vitesse et mémoire |
 | `security` | audit en lecture seule, garde-fou de commit |
 | `report` | rapport Markdown à partir des fichiers de résultats |
@@ -74,6 +74,7 @@ flowchart LR
   records --> redactor[Redactor]
   redactor --> store[results/kind/alias.jsonl]
   store --> report[results/REPORT.md]
+  store --> archive[archive, results publish]
   store --> mlflow[MLflow view, phase 3]
 ```
 
@@ -90,9 +91,11 @@ Docker.
 
 `results/<type>/<alias>.jsonl` contient un enregistrement JSON par ligne : type, alias de la
 machine, jour, modèle, moteur et version, placement, métriques, notes. Un fichier par machine
-et par type : les résultats mesurés sur un portable, un téléphone et un PC fixe se committent
-sans conflit de fusion et s'agrègent simplement en lisant tous les fichiers. Les fichiers font
-foi ; `REPORT.md` et la vue MLflow sont reconstruits à partir d'eux.
+et par type : les résultats mesurés sur un portable, un téléphone et un PC fixe se
+rassemblent sans conflit et s'agrègent simplement en lisant tous les fichiers. Les fichiers
+font foi ; `REPORT.md` et la vue MLflow sont reconstruits à partir d'eux. Ils restent sur la
+machine jusqu'à ce que `edge-smith results publish` les copie dans l'archive
+([ARCHIVE.md](ARCHIVE.md)).
 
 ## Journal des décisions
 
@@ -188,3 +191,15 @@ mesurée par arbre de processus, un plantage n'arrête jamais edge-smith, et la 
 vivre dans un autre environnement virtuel. Les fichiers des programmes reçoivent une
 empreinte à la première utilisation, comme les modèles (D10) ; le verrou reste dans
 `private/` car il nomme des chemins locaux.
+
+### D16. Mesurer en local, publier délibérément
+
+Les résultats étaient d'abord versionnés avec le code, pour que plusieurs machines les
+partagent. Mais le dépôt appartient à une personne nommée : un alias cache la machine, pas son
+propriétaire, et un historique public exposerait chaque mesure et chaque changement de pilote.
+Les résultats restent désormais dans `results/`, que git ignore ; `edge-smith results publish`
+copie ce qui mérite d'être gardé vers une archive séparée, après un contrôle de
+confidentialité. L'emplacement de l'archive est une valeur relative par défaut dans
+`config/results.toml`, remplacée par machine par `EDGE_SMITH_RESULTS_ARCHIVE`, et l'archive
+porte une version de format : c'est le contrat avec les autres outils qui analysent les
+résultats.
