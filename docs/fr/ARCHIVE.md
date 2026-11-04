@@ -15,8 +15,8 @@ de vos machines.
 
 | Source | Exemple | Priorité |
 |---|---|---|
-| variable d'environnement `EDGE_SMITH_RESULTS_ARCHIVE` | `D:\edge-smith-results` | d'abord |
-| `archive` dans `config/results.toml` (versionné) | `../edge-smith-results` | sinon |
+| variable d'environnement `EDGE_SMITH_RESULTS_ARCHIVE`, définie sur une machine | `~/lab/edge-smith-results` | utilisée quand elle est définie |
+| `archive` dans `config/results.toml`, versionné | `../edge-smith-results` | la valeur par défaut |
 
 Les chemins relatifs partent de la racine du projet edge-smith : par défaut, l'archive est un
 dossier voisin du projet. L'archive doit exister : edge-smith ne la crée jamais, et une faute
