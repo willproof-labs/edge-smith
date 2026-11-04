@@ -17,11 +17,29 @@ from edge_smith.results.archive import (
     resolve_archive,
 )
 from edge_smith.results.privacy import Redactor, SensitiveTerm, SensitiveTerms
+from edge_smith.results.record import RunRecord
 from tests.conftest import write_file
 
 REDACTOR = Redactor(SensitiveTerms([SensitiveTerm("ALICE-LAPTOP", "<host>")]))
-SPEED_1 = '{"kind": "speed", "machine": "machine-a1", "model": "m:Q4_K_M", "metrics": {"tg": 50}}'
-SPEED_2 = '{"kind": "speed", "machine": "machine-a1", "model": "m:Q8_0", "metrics": {"tg": 30}}'
+
+
+def speed_line(model: str, generation: float) -> str:
+    """One line exactly as edge-smith writes it: built from a real RunRecord."""
+    record = RunRecord(
+        kind="speed",
+        machine="machine-a1",
+        day="2026-11-04",
+        model=model,
+        engine="cuda",
+        engine_version="b11960",
+        placement={"label": "default"},
+        metrics={"pp_tokens_per_s": 2400.0, "tg_tokens_per_s": generation},
+    )
+    return json.dumps(record.to_dict(), ensure_ascii=False)
+
+
+SPEED_1 = speed_line("model-a:Q4_K_M", 51.0)
+SPEED_2 = speed_line("model-a:Q8_0", 30.0)
 
 
 @pytest.fixture
