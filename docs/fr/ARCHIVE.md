@@ -5,11 +5,15 @@
 ## Pourquoi une archive
 
 Les mesures restent sur la machine qui les a faites, dans `results/`, que git ignore : vous
-pouvez mesurer aussi souvent que vous voulez, y compris des essais ratés ou bruités. Publier
-est un geste délibéré. `edge-smith results publish` copie les résultats qui méritent d'être
+pouvez mesurer aussi souvent que vous voulez, y compris des essais ratés ou bruités. Archiver
+est un geste délibéré. `edge-smith results archive` copie les résultats qui méritent d'être
 gardés vers une **archive**, un dossier hors du projet, typiquement un clone d'un dépôt privé
 comme `edge-smith-results`. Le dépôt du code peut alors être public sans emporter l'historique
 de vos machines.
+
+Archiver n'est pas publier : l'archive garde, pour vous, tout ce qui mérite d'être gardé.
+Partager une sélection de résultats avec d'autres est une autre étape, à concevoir le jour où
+elle sera nécessaire.
 
 ## Où elle se trouve
 
@@ -28,15 +32,15 @@ de frappe ne disperse donc jamais de résultats dans un dossier égaré. Le
 ```text
 edge-smith-results/
   edge-smith-archive.json     format version, written by edge-smith
-  REPORT.md                   rebuilt from the archive at each publication
+  REPORT.md                   rebuilt each time results are archived
   hardware/<alias>.json       public summary of each machine
   speed/<alias>.jsonl         one measurement per line
   fidelity/<alias>.jsonl
   program/<alias>.jsonl
 ```
 
-Un fichier par machine et par type : plusieurs machines publient dans la même archive sans
-conflit. La publication fusionne les fichiers JSON Lines ligne par ligne : publier deux fois
+Un fichier par machine et par type : plusieurs machines alimentent la même archive sans
+conflit. L'archivage fusionne les fichiers JSON Lines ligne par ligne : archiver deux fois
 n'ajoute rien.
 
 ## Enregistrements
@@ -78,8 +82,8 @@ confidentialité l'interdit, `cpu`, `ram` et `gpus`.
 ```
 
 Le numéro ne change que si l'organisation ou le sens d'un champ change d'une façon qui
-tromperait un lecteur ; ajouter un champ ne le change pas. edge-smith refuse de publier dans
-une archive d'un autre format.
+tromperait un lecteur ; ajouter un champ ne le change pas. edge-smith refuse d'ajouter des
+résultats à une archive d'un autre format.
 
 ## Lire l'archive depuis un autre outil
 

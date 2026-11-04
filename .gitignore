@@ -5,7 +5,7 @@
 *.gguf
 *.bin
 
-# --- Results: measured locally, copied by "edge-smith results publish" -----
+# --- Results: measured locally, copied by "edge-smith results archive" -----
 /results/
 
 # --- Private data: machine inventory, alias, notes, deny list ------------

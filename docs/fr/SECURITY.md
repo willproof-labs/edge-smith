@@ -34,7 +34,7 @@ Le dépôt est fait pour être partagé ; la machine, non. Principe : **ne publi
 |---|---|---|
 | Nom de la machine, nom d'utilisateur, chemins du dossier personnel et du dépôt | **jamais publiés** : remplacés par l'alias et par `<host>`, `<user>`, `<home>`, `<repo>` | ils identifient la machine et la personne |
 | Modèle exact de l'ordinateur, numéro de série, références des barrettes, versions des pilotes | `private/hardware-full.json` (jamais versionné) | inutiles pour comparer des mesures, utiles pour pister quelqu'un |
-| Modèles de CPU et de GPU, VRAM, quantité et vitesse de RAM | `results/hardware/<alias>.json` (local, publié dans l'archive par `results publish`), sauf si `config/privacy.toml` indique `publish_hardware = "none"` | nécessaires pour comparer des machines |
+| Modèles de CPU et de GPU, VRAM, quantité et vitesse de RAM | `results/hardware/<alias>.json` (local, copié dans votre archive par `results archive`), sauf si `config/privacy.toml` indique `publish_hardware = "none"` | nécessaires pour comparer des machines |
 | Relevés d'environnement écrits par des outils tiers | masqués par clé (`redact_json_keys`) et par terme | ces outils écrivent tout l'environnement dans leurs rapports |
 | Dates | le jour seulement, jamais l'heure | l'heure n'apporte rien à une comparaison |
 
@@ -50,8 +50,8 @@ Le dépôt est fait pour être partagé ; la machine, non. Principe : **ne publi
    comme `<host>`, jamais le secret lui-même.
 3. **À l'audit** : `edge-smith security audit` vérifie le hook, relit tous les fichiers versionnés,
    contrôle les noms des fichiers de résultats et votre identité git.
-4. **À la publication** : les résultats n'entrent jamais dans ce dépôt (`results/` est
-   ignoré) ; `edge-smith results publish` revérifie chaque fichier de résultats avant de le
+4. **À l'archivage** : les résultats n'entrent jamais dans ce dépôt (`results/` est
+   ignoré) ; `edge-smith results archive` revérifie chaque fichier de résultats avant de le
    copier dans l'archive, et ne copie rien si l'un d'eux contient une information privée.
 
 ### Identité git

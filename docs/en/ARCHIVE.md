@@ -5,11 +5,14 @@
 ## Why an archive
 
 Measurements stay on the machine that made them, in `results/`, which git ignores: you can
-measure as often as you like, including failed or noisy runs. Publishing is a deliberate
-step. `edge-smith results publish` copies the results that deserve to be kept to an
+measure as often as you like, including failed or noisy runs. Archiving is a deliberate
+step. `edge-smith results archive` copies the results that deserve to be kept to an
 **archive**, a directory outside the project, typically a clone of a private repository
 such as `edge-smith-results`. The code repository can then be public without carrying the
 history of your machines.
+
+Archiving is not publishing: the archive keeps everything worth keeping, for you. Sharing
+a selection of results with others is a separate step, to be designed when it is needed.
 
 ## Where it is
 
@@ -28,15 +31,15 @@ the [guide](GUIDE.md).
 ```text
 edge-smith-results/
   edge-smith-archive.json     format version, written by edge-smith
-  REPORT.md                   rebuilt from the archive at each publication
+  REPORT.md                   rebuilt each time results are archived
   hardware/<alias>.json       public summary of each machine
   speed/<alias>.jsonl         one measurement per line
   fidelity/<alias>.jsonl
   program/<alias>.jsonl
 ```
 
-One file per machine and per kind: several machines publish into the same archive without
-conflicts. Publishing merges JSON Lines files line by line, so publishing twice adds nothing.
+One file per machine and per kind: several machines add to the same archive without
+conflicts. Archiving merges JSON Lines files line by line, so archiving twice adds nothing.
 
 ## Records
 
@@ -77,8 +80,8 @@ forbids it, `cpu`, `ram` and `gpus`.
 ```
 
 The number changes only when the layout or the meaning of a field changes in a way that
-would mislead a reader; adding a field does not change it. edge-smith refuses to publish
-into an archive of another format.
+would mislead a reader; adding a field does not change it. edge-smith refuses to add
+results to an archive of another format.
 
 ## Reading the archive from another tool
 

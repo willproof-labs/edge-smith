@@ -247,8 +247,8 @@ you or your machine.
 ```powershell
 poetry run edge-smith report
 poetry run edge-smith results mine
-poetry run edge-smith results publish --dry-run
-poetry run edge-smith results publish
+poetry run edge-smith results archive --dry-run
+poetry run edge-smith results archive
 ```
 
 Results are stored in `results/<kind>/<alias>.jsonl`, one line per measurement and one file
@@ -259,7 +259,7 @@ rows marked ★ form the Pareto front (nothing else is both faster and closer to
 reference). `results mine` lists the files measured by this machine; the Ansible `collect`
 playbook uses it ([DEPLOYMENT.md](DEPLOYMENT.md)).
 
-`edge-smith results publish` copies the results that deserve to be kept to the **archive**,
+`edge-smith results archive` copies the results that deserve to be kept to the **archive**,
 a directory outside the project, typically a clone of a private repository such as
 `edge-smith-results`. It checks every file for private information first and stops if one
 leaks, adds only the records the archive does not have yet, and rebuilds the archive's

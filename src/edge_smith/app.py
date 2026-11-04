@@ -253,7 +253,7 @@ class EdgeSmith:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(self.redactor.data(summary), indent=2) + "\n", "utf-8")
         self.out("Full inventory (private, never versioned): private/hardware-full.json")
-        self.out(f"Public summary: results/hardware/{target.name} (see 'results publish')")
+        self.out(f"Public summary: results/hardware/{target.name} (see 'results archive')")
         if report.facts.on_ac_power is False:
             self.out("warning: running on battery; plug the charger in before benchmarking")
         return 0
@@ -515,11 +515,11 @@ class EdgeSmith:
             self.out(name)
         return 0
 
-    def results_publish(self, dry_run: bool = False) -> int:
+    def results_archive(self, dry_run: bool = False) -> int:
         """Copy the local results to the archive, then rebuild the archive's report."""
         settings = load_results_settings(self.paths.results_settings_file)
         archive = resolve_archive(self.paths.root, settings, self.environ)
-        summary = ResultArchive(archive, self.redactor).publish(
+        summary = ResultArchive(archive, self.redactor).add(
             self.paths.results_dir, dry_run=dry_run
         )
         verb = "would add" if dry_run else "added"

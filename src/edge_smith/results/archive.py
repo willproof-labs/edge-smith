@@ -1,12 +1,12 @@
-"""The results archive: measure locally, publish deliberately.
+"""The results archive: measure locally, archive deliberately.
 
 Every measurement stays in the local ``results/`` directory, which git ignores.
-``edge-smith results publish`` copies the result files to an archive directory, typically a
+``edge-smith results archive`` copies the result files to an archive directory, typically a
 clone of a private repository such as ``edge-smith-results``:
 
 * the archive must already exist: a typo never creates a stray directory;
 * every file is checked for private information first, and nothing is copied if one leaks;
-* JSON Lines files are merged line by line, so publishing twice adds nothing;
+* JSON Lines files are merged line by line, so archiving twice adds nothing;
 * the archive carries a format version (:data:`FORMAT_FILE`), so that other tools reading
   it know which layout to expect.
 
@@ -47,8 +47,8 @@ def resolve_archive(
 
 
 @dataclass(frozen=True)
-class PublishSummary:
-    """What a publication copied (or would copy, in a dry run)."""
+class ArchiveSummary:
+    """What an archiving copied (or would copy, in a dry run)."""
 
     files: int
     new_records: int
@@ -61,11 +61,11 @@ def _result_files(results_dir: Path) -> list[Path]:
 
 
 class ResultArchive:
-    """Publish local result files into an archive directory.
+    """Add local result files to an archive directory.
 
     Args:
         archive_dir: The archive (it must exist).
-        redactor: Detects private information in the files to publish.
+        redactor: Detects private information in the files to archive.
     """
 
     def __init__(self, archive_dir: Path, redactor: Redactor) -> None:
@@ -85,7 +85,7 @@ class ResultArchive:
             if found != FORMAT_VERSION:
                 raise ConfigError(
                     f"{FORMAT_FILE}: archive format {found}, this edge-smith writes format "
-                    f"{FORMAT_VERSION}; publish into another archive or upgrade edge-smith"
+                    f"{FORMAT_VERSION}; use another archive or upgrade edge-smith"
                 )
 
     def _check_privacy(self, results_dir: Path, files: list[Path]) -> None:
@@ -96,7 +96,7 @@ class ResultArchive:
                 leaks.append(f"{path.relative_to(results_dir).as_posix()} ({', '.join(labels)})")
         if leaks:
             raise PrivacyError(
-                "private information found, nothing was published: " + "; ".join(leaks)
+                "private information found, nothing was archived: " + "; ".join(leaks)
             )
 
     @staticmethod
@@ -105,7 +105,7 @@ class ResultArchive:
         lines = [line for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
         return [line for line in dict.fromkeys(lines) if line not in known]
 
-    def publish(self, results_dir: Path, dry_run: bool = False) -> PublishSummary:
+    def add(self, results_dir: Path, dry_run: bool = False) -> ArchiveSummary:
         """Copy the result files of ``results_dir`` into the archive.
 
         Raises:
@@ -133,4 +133,4 @@ class ResultArchive:
             (self._archive / FORMAT_FILE).write_text(
                 json.dumps(marker, indent=2) + "\n", "utf-8", newline="\n"
             )
-        return PublishSummary(files=len(files), new_records=new_records)
+        return ArchiveSummary(files=len(files), new_records=new_records)
