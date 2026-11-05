@@ -54,10 +54,20 @@ def parse_devices(output: str) -> list[Device]:
     ]
 
 
+def _build_tag(number: object) -> str:
+    """Return ``b<number>``, or ``unknown`` for build 0.
+
+    Binaries compiled without their git history call themselves build 0: that names no
+    version at all, and recording it as ``b0`` would make results look reproducible when
+    they are not.
+    """
+    return f"b{number}" if str(number).isdigit() and int(str(number)) > 0 else "unknown"
+
+
 def parse_version(output: str) -> str:
     """Return the build tag (``b6990``) from ``--version`` output, or ``unknown``."""
     match = _VERSION.search(output)
-    return f"b{match.group(1)}" if match else "unknown"
+    return _build_tag(match.group(1)) if match else "unknown"
 
 
 # ---------------------------------------------------------------------------
@@ -204,7 +214,7 @@ def parse_bench_jsonl(output: str) -> list[BenchRow]:
                 model_file=re.split(r"[\\/]", str(data.get("model_filename", "")))[-1],
                 n_prompt=n_prompt,
                 n_gen=n_gen,
-                build=f"b{data['build_number']}" if "build_number" in data else "unknown",
+                build=_build_tag(data.get("build_number")),
             )
         )
     return rows
@@ -264,13 +274,18 @@ class LlamaCppEngine:
         name: Backend name from ``engines.toml`` (``cuda``, ``vulkan``...).
         directory: Installation directory; tools may sit in nested ``build/bin`` folders.
         runner: Runs the tools.
+        release: The release tag recorded when the build was installed, if known; it names
+            builds that cannot name themselves.
     """
 
-    def __init__(self, name: str, directory: Path, runner: CommandRunner) -> None:
+    def __init__(
+        self, name: str, directory: Path, runner: CommandRunner, release: str | None = None
+    ) -> None:
         """Store the engine location."""
         self.name = name
         self.directory = directory
         self._runner = runner
+        self._release = release
 
     def tool(self, tool: str) -> Path:
         """Return the path of a llama.cpp tool such as ``llama-bench``.
@@ -304,11 +319,12 @@ class LlamaCppEngine:
         return parse_version(self._run("llama-cli", ["--version"], timeout=60))
 
     def version_or_unknown(self) -> str:
-        """Return the build tag, or ``unknown`` when it cannot be read."""
+        """Return the build tag: the build's own, else the installed release, else ``unknown``."""
         try:
-            return self.version()
+            version = self.version()
         except EdgeSmithError:  # tool missing, failing or printing something unexpected
-            return "unknown"
+            version = "unknown"
+        return self._release if version == "unknown" and self._release else version
 
     def bench(
         self,
