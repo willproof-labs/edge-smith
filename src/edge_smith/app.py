@@ -187,8 +187,9 @@ class EdgeSmith:
         return self._hub or HuggingFaceHubClient()
 
     def engine(self, name: str) -> LlamaCppEngine:
-        """Return an installed engine by name."""
-        return LlamaCppEngine(name, self.paths.engines_dir / name, self.runner)
+        """Return an installed engine by name, with the release recorded at install time."""
+        release = EngineManifest(self.paths.engines_dir / "manifest.json").tag(name)
+        return LlamaCppEngine(name, self.paths.engines_dir / name, self.runner, release)
 
     def installed_engines(self) -> dict[str, LlamaCppEngine]:
         """Return the engines present in ``engines/``, in catalog order."""
