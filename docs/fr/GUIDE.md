@@ -349,6 +349,7 @@ fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaqu
 | `exit code 3221225781 (0xC0000135, a DLL is missing...)` | réinstallez le moteur : `edge-smith engines install --force <nom>` |
 | `no asset of release ... matches` | le `tag` désigne une release sans binaires : figez une build `bNNNNN` |
 | le commit est refusé | le garde-fou a trouvé une information privée : corrigez le fichier, ne le contournez pas |
+| un enregistrement indique `engine_version` `b0` | le build a été compilé sans son numéro ; edge-smith enregistre désormais le tag de version de `engines/manifest.json`. Les enregistrements antérieurs au correctif gardent `b0` : corrigez-les à l'identique dans `results/` et dans l'archive, sinon l'archivage les ajoute deux fois |
 
 ## 15. Espace disque
 
