@@ -83,6 +83,12 @@ def test_parse_version_returns_the_build_tag() -> None:
     assert parse_version("garbage") == "unknown"
 
 
+def test_a_build_without_its_number_has_an_unknown_version() -> None:
+    # Release binaries built without the git history report build 0 (#38).
+    assert parse_version("version: 0 (unknown)\nbuilt with MSVC") == "unknown"
+    assert parse_bench_jsonl(bench_line(build_number=0))[0].build == "unknown"
+
+
 def test_parse_bench_jsonl_separates_prompt_and_generation_tests() -> None:
     output = "\n".join([bench_line(), bench_line(n_prompt=0, n_gen=128, avg_ts=41.2)])
 
@@ -189,6 +195,19 @@ def test_version_is_unknown_rather_than_an_error_when_llama_cli_is_missing(
     write_file(directory / "llama-bench", b"")
 
     assert LlamaCppEngine("cuda", directory, FakeRunner()).version_or_unknown() == "unknown"
+
+
+def test_the_installed_release_names_a_build_that_cannot_name_itself(tmp_path: Path) -> None:
+    directory = tmp_path / "engines" / "cuda"
+    write_file(directory / "llama-cli", b"")
+    silent = FakeRunner({"llama-cli": ok(stderr="version: 0 (unknown)\n")})
+    speaking = FakeRunner({"llama-cli": ok(stderr="version: 6990 (a1b2c3d)\n")})
+
+    assert LlamaCppEngine("cuda", directory, silent, release="b11960").version_or_unknown() == (
+        "b11960"
+    )
+    assert LlamaCppEngine("cuda", directory, silent).version_or_unknown() == "unknown"
+    assert LlamaCppEngine("cuda", directory, speaking, release="b11960").version() == "b6990"
 
 
 def test_engine_bench_builds_the_command_and_parses_rows(tmp_path: Path) -> None:
