@@ -336,6 +336,7 @@ The audit changes nothing; each line says what to fix. `--deep` also re-hashes e
 | `exit code 3221225781 (0xC0000135, a DLL is missing...)` | reinstall the engine: `edge-smith engines install --force <name>` |
 | `no asset of release ... matches` | the `tag` names a release without binaries: pin a `bNNNNN` build |
 | the commit is refused | the guard found private information: fix the file, never bypass |
+| a record shows `engine_version` `b0` | the build was compiled without its number; edge-smith now records the release tag from `engines/manifest.json`. Records made before the fix keep `b0`: correct them in `results/` and in the archive alike, or archiving adds them twice |
 
 ## 15. Disk space
 
