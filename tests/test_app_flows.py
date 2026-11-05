@@ -263,3 +263,26 @@ def test_audit_after_set_up_has_no_failure(lab: tuple[EdgeSmith, Output, Windows
 
     assert code == 0, "\n".join(out)
     assert not any(line.startswith("[FAIL]") for line in out)
+
+
+def silent_llama_cli(args: Sequence[str]) -> CommandResult:
+    """A release build compiled without the git history: it calls itself build 0."""
+    return ok(DEVICES) if "--list-devices" in args else ok(stderr="version: 0 (unknown)\n")
+
+
+def test_records_name_the_installed_release_when_the_build_cannot(
+    lab: tuple[EdgeSmith, Output, WindowsLike],
+) -> None:
+    app, _, _ = lab
+    assert isinstance(app.runner, FakeRunner)
+    app.runner.responses["llama-cli"] = silent_llama_cli
+    app.engines_install(["vulkan"])
+    app.models_download(["gemma4-e2b"])
+    app.datasets_prepare()
+    placement = Placement(devices=("Vulkan0",))
+
+    app.bench_speed("gemma4-e2b:Q4_K_M", "vulkan", placement)
+    app.bench_fidelity("gemma4-e2b:Q4_K_M", "gemma4-e2b:Q8_0", "vulkan", placement, chunks=20)
+
+    records = [*app.store.records("speed"), *app.store.records("fidelity")]
+    assert {record.engine_version for record in records} == {"b12017"}
