@@ -19,7 +19,12 @@ yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 ANSIBLE = ROOT / "deploy" / "ansible"
-FIRST_PARTY_ACTIONS = re.compile(r"^(actions|github)/[\w.-]+@(v\d+|[0-9a-f]{40})$")
+FIRST_PARTY_ACTIONS = re.compile(r"^(actions|github)/[\w.-]+@[0-9a-f]{40}$")
+#: A reference pinned by SHA keeps its version in a comment, which Dependabot updates.
+PINNED_LINE = re.compile(r"uses: [\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$")
+SHARED_WORKFLOW = re.compile(
+    r"^willproof-labs/\.github/\.github/workflows/[\w-]+\.yml@[0-9a-f]{40}$"
+)
 
 
 def load(path: Path) -> Any:
@@ -88,11 +93,30 @@ ORG_WORKFLOWS = "willproof-labs/.github/.github/workflows/"
 
 
 def test_ci_calls_the_organization_shared_workflows() -> None:
-    jobs = load(WORKFLOWS / "ci.yml")["jobs"]
-    called = {job.get("uses", "") for job in jobs.values()}
+    """CI calls the shared workflows by commit SHA, never by branch (#9).
 
-    assert f"{ORG_WORKFLOWS}commit-conventions.yml@main" in called
-    assert f"{ORG_WORKFLOWS}gitleaks.yml@main" in called
+    A branch such as main can change under the project; a SHA runs exactly the version that
+    was reviewed, and Dependabot proposes each new tag of willproof-labs/.github.
+    """
+    jobs = load(WORKFLOWS / "ci.yml")["jobs"]
+    called = sorted(job["uses"] for job in jobs.values() if "uses" in job)
+
+    assert [name.split("@")[0] for name in called] == [
+        f"{ORG_WORKFLOWS}commit-conventions.yml",
+        f"{ORG_WORKFLOWS}gitleaks.yml",
+    ]
+    assert all(SHARED_WORKFLOW.match(name) for name in called), called
+
+
+@pytest.mark.parametrize("path", workflow_files(), ids=lambda p: p.name)
+def test_pins_name_their_version(path: Path) -> None:
+    """Every reference pinned by SHA names its version in a comment (#9).
+
+    Dependabot reads and updates the comment; a reader sees which release runs.
+    """
+    for line in (line.strip() for line in path.read_text(encoding="utf-8").splitlines()):
+        if line.startswith(("uses:", "- uses:")):
+            assert PINNED_LINE.search(line), line
 
 
 @pytest.mark.parametrize("path", workflow_files(), ids=lambda p: p.name)
