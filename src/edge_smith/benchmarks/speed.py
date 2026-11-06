@@ -75,13 +75,15 @@ class SpeedBenchmark:
         finally:
             peak = self._memory.stop()
         metrics.update({"vram_peak_mb": peak.vram_mb, "ram_peak_mb": peak.ram_mb})
+        version = engine.identify()
         record = RunRecord(
             kind="speed",
             machine=self._machine,
             day=public_day(self._clock()),
             model=model_ref,
             engine=engine.name,
-            engine_version=engine.version_or_unknown(),
+            engine_version=version.tag,
+            engine_version_source=version.source,
             placement={
                 "label": label,
                 **placement.to_dict(),

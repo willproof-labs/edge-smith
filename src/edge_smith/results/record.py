@@ -27,6 +27,9 @@ class RunRecord:
         model: Model reference, e.g. ``gemma4-e2b:Q4_K_M``.
         engine: llama.cpp backend, e.g. ``cuda`` or ``vulkan``.
         engine_version: llama.cpp build, e.g. ``b6990``.
+        engine_version_source: Where ``engine_version`` comes from: ``build``,
+            ``install-manifest``, ``fingerprint`` or ``unknown``; None in records made
+            before the field existed.
         placement: How the model was spread over devices (devices, splits, threads...).
         metrics: Measured values; None when a value could not be measured.
         hardware: Public hardware summary, or None when the privacy policy forbids it.
@@ -43,6 +46,7 @@ class RunRecord:
     metrics: Mapping[str, float | None] = field(default_factory=dict)
     hardware: Mapping[str, Any] | None = None
     notes: str = ""
+    engine_version_source: str | None = None
 
     def __post_init__(self) -> None:
         """Refuse anything more precise than a day."""

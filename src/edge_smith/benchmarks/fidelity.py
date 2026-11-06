@@ -103,13 +103,15 @@ class FidelityBenchmark:
         chunks: int | None,
     ) -> RunRecord:
         is_reference = model == reference
+        version = engine.identify()
         record = RunRecord(
             kind="fidelity",
             machine=self._machine,
             day=public_day(self._clock()),
             model=model,
             engine=engine.name,
-            engine_version=engine.version_or_unknown(),
+            engine_version=version.tag,
+            engine_version_source=version.source,
             placement={
                 "reference": reference,
                 "dataset": "wikitext-2-raw/wiki.test.raw",
