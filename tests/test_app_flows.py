@@ -286,3 +286,4 @@ def test_records_name_the_installed_release_when_the_build_cannot(
 
     records = [*app.store.records("speed"), *app.store.records("fidelity")]
     assert {record.engine_version for record in records} == {"b12017"}
+    assert {record.engine_version_source for record in records} == {"install-manifest"}

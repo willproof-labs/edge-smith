@@ -10,6 +10,7 @@ import pytest
 
 from edge_smith.engines.llama_cpp import (
     Device,
+    EngineVersion,
     LlamaCppEngine,
     Placement,
     parse_bench_jsonl,
@@ -208,6 +209,24 @@ def test_the_installed_release_names_a_build_that_cannot_name_itself(tmp_path: P
     )
     assert LlamaCppEngine("cuda", directory, silent).version_or_unknown() == "unknown"
     assert LlamaCppEngine("cuda", directory, speaking, release="b11960").version() == "b6990"
+
+
+def test_an_engine_says_where_its_version_comes_from(tmp_path: Path) -> None:
+    # A reader of the archive must know how far to trust the version (#40).
+    directory = tmp_path / "engines" / "cuda"
+    write_file(directory / "llama-cli", b"")
+    silent = FakeRunner({"llama-cli": ok(stderr="version: 0 (unknown)\n")})
+    speaking = FakeRunner({"llama-cli": ok(stderr="version: 6990 (a1b2c3d)\n")})
+
+    assert LlamaCppEngine("cuda", directory, speaking, release="b11960").identify() == (
+        EngineVersion("b6990", "build")
+    )
+    assert LlamaCppEngine("cuda", directory, silent, release="b11960").identify() == (
+        EngineVersion("b11960", "install-manifest")
+    )
+    assert LlamaCppEngine("cuda", directory, silent).identify() == (
+        EngineVersion("unknown", "unknown")
+    )
 
 
 def test_engine_bench_builds_the_command_and_parses_rows(tmp_path: Path) -> None:

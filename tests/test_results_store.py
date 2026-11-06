@@ -96,3 +96,20 @@ def test_identifying_keys_are_masked_inside_records_but_not_the_schema(
     record = store.records()[0]
     assert record.machine == "machine-a1b2c3"
     assert record.placement["hostname"] == "<redacted>"
+
+
+def test_records_archived_before_the_version_source_existed_still_load() -> None:
+    # Lines written before #40 have no engine_version_source: it reads as None.
+    line = {
+        "kind": "speed",
+        "machine": "machine-a1",
+        "day": "2026-11-03",
+        "model": "model-a:Q4_K_M",
+        "engine": "cuda",
+        "engine_version": "b11960",
+    }
+
+    record = RunRecord.from_dict(line)
+
+    assert record.engine_version_source is None
+    assert RunRecord.from_dict(record.to_dict()) == record

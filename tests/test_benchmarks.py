@@ -87,6 +87,7 @@ def test_speed_benchmark_records_speed_and_memory(project: ProjectPaths) -> None
     assert record.kind == "speed"
     assert record.engine == "cuda"
     assert record.engine_version == "b6990"
+    assert record.engine_version_source == "build"
     assert record.metrics["pp_tokens_per_s"] == 800.0
     assert record.metrics["tg_tokens_per_s"] == 40.0
     assert record.metrics["vram_peak_mb"] == 2100
