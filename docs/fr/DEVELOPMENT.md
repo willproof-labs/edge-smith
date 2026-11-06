@@ -85,6 +85,53 @@ pas de débat de style en revue.
   faire ; la ligne de commande l'affiche sur une ligne.
 - Les programmes externes sont toujours lancés avec une liste d'arguments, jamais par un shell.
 
+## Noms et docstrings
+
+Le code est lu par des humains et par des assistants IA, y compris de petits modèles locaux
+au contexte réduit. Chaque partie doit dire tout de suite **ce qu'elle fait**, **pourquoi**
+elle existe, et ce qu'elle **ne fait pas**. Les noms restent courts ; l'explication va dans
+des docstrings aux sections fixes, toujours au même endroit, pour qu'un lecteur suive un
+chemin clair dans le code.
+
+**Les noms** décrivent un comportement en 5 mots au plus, 10 au maximum (sans compter
+`test_`) : `test_old_records_still_load`, et non
+`test_records_archived_before_the_version_source_existed_still_load`.
+
+**Les docstrings** reprennent la structure des éléments de travail agiles, d'après l'article
+[Introducing BDD](https://dannorth.net/blog/introducing-bdd/) de Dan North (2006), qui
+proposait des noms de tests écrits comme des phrases, des user stories (*As a / I want /
+so that*) et des scénarios *Given / When / Then* :
+
+| Niveau | Élément agile | Docstring |
+|---|---|---|
+| Module | Epic | ligne de résumé (le comportement), puis `Why:`, `Role:` et `Not here:` |
+| Classe ou fonction publique | Story | ligne de résumé, puis `Why:` quand la raison n'est pas évidente, puis les sections du style Google (`Args:`, `Returns:`, `Raises:`) |
+| Fonction privée | Task | une ligne |
+| Test | Critère d'acceptation | le nom donne le comportement ; la docstring donne le contexte (*Given / When / Then* quand c'est utile) et l'issue |
+
+```python
+"""Measure peak memory while a benchmark runs.
+
+Why: llama-bench reports speed, not memory.
+Role: samples NVIDIA VRAM and system RAM; reports the peak increase.
+Not here: per-process VRAM (#12).
+"""
+```
+
+```python
+def test_old_records_still_load() -> None:
+    """Records archived before #40 have no engine_version_source.
+
+    Given a line written before the field existed, when it is loaded,
+    then the source reads as None and the record round-trips unchanged.
+    """
+```
+
+`Not here:` indique où chercher à la place, ce qui évite à un lecteur de chercher au mauvais
+endroit. N'écrivez pas ce qu'un outil sait calculer, comme la liste des modules qui importent
+celui-ci : elle se périmerait. La règle s'applique au nouveau code ; le code existant la suit
+quand on le modifie. Les docstrings restent en anglais, comme tout le code.
+
 ## Ce que fait mypy
 
 Python ne vérifie pas les types avant l'exécution. mypy lit les annotations de type

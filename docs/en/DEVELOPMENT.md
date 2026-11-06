@@ -78,6 +78,52 @@ spaghetti code). The formatter decides the layout: no discussion about style in 
   the command line prints it on one line.
 - External programs are always run with an argument list, never through a shell.
 
+## Names and docstrings
+
+Code is read by people and by AI assistants, including small local models with little
+context. Each part must say at once **what** it does, **why** it exists, and what it does
+**not** do. Names stay short; the explanation goes in docstrings with fixed sections, always
+in the same place, so that a reader can follow a clear path through the code.
+
+**Names** describe behaviour in 5 words or fewer, 10 at most (`test_` not counted):
+`test_old_records_still_load`, not
+`test_records_archived_before_the_version_source_existed_still_load`.
+
+**Docstrings** take the structure of agile work items, after Dan North's
+[Introducing BDD](https://dannorth.net/blog/introducing-bdd/) (2006), which proposed test
+names written as sentences, user stories (*As a / I want / so that*) and *Given / When /
+Then* scenarios:
+
+| Level | Agile item | Docstring |
+|---|---|---|
+| Module | Epic | summary line (the behaviour), then `Why:`, `Role:` and `Not here:` |
+| Public class or function | Story | summary line, then `Why:` when the reason is not obvious, then the Google-style sections (`Args:`, `Returns:`, `Raises:`) |
+| Private function | Task | one line |
+| Test | Acceptance criterion | the name states the behaviour; the docstring gives the context (*Given / When / Then* when it helps) and the issue |
+
+```python
+"""Measure peak memory while a benchmark runs.
+
+Why: llama-bench reports speed, not memory.
+Role: samples NVIDIA VRAM and system RAM; reports the peak increase.
+Not here: per-process VRAM (#12).
+"""
+```
+
+```python
+def test_old_records_still_load() -> None:
+    """Records archived before #40 have no engine_version_source.
+
+    Given a line written before the field existed, when it is loaded,
+    then the source reads as None and the record round-trips unchanged.
+    """
+```
+
+`Not here:` tells where to look instead, which saves a reader from searching in the wrong
+place. Do not write what a tool can compute, such as the list of modules that import this
+one: it goes stale. The rule applies to new code; existing code follows it when it is
+changed.
+
 ## What mypy does
 
 Python does not check types before running. mypy reads the type annotations
