@@ -14,7 +14,7 @@ import pytest
 from edge_smith.errors import ConfigError, IntegrityError, ProgramError
 from edge_smith.programs import host
 from edge_smith.programs.bench import ProgramBenchmark, read_inputs, summarize
-from edge_smith.programs.lock import ProgramLock
+from edge_smith.programs.lock import UNFINGERPRINTED, ProgramLock
 from edge_smith.programs.session import ProgramProcess, minimal_environment
 from edge_smith.programs.spec import ProgramKind, load_program_catalog
 from edge_smith.results.privacy import Redactor, SensitiveTerms
@@ -334,6 +334,7 @@ def test_a_measured_program_is_published_as_a_run_record(tmp_path: Path) -> None
     record = run.record
     assert (record.kind, record.model, record.engine) == ("program", "echo", "executable")
     assert record.engine_version == "0123456789ab"
+    assert record.engine_version_source == "fingerprint"
     assert record.placement["inputs"] == "inputs.jsonl"
     assert record.metrics["n_inputs"] == 3
     assert record.metrics["first_response_s"] is not None
@@ -365,3 +366,25 @@ def test_an_answer_that_is_not_json_is_a_failed_run(tmp_path: Path) -> None:
     assert "failed:" in run.record.notes
     assert "not JSON" in run.record.notes
     assert run.record.metrics["first_response_s"] is None
+
+
+def test_a_program_without_fingerprint_has_no_known_version_source(tmp_path: Path) -> None:
+    script = write_file(tmp_path / "echo.py", ECHO_PROGRAM)
+    path = catalog_file(
+        tmp_path, '[[programs]]\nname = "echo"\nkind = "executable"\ncommand = ["a"]\n'
+    )
+    spec = load_program_catalog(path).get("echo")
+    benchmark = ProgramBenchmark(store_for(tmp_path), "machine-test", lambda: date(2026, 11, 3))
+
+    run = benchmark.run(
+        spec,
+        [PYTHON, str(script)],
+        tmp_path,
+        minimal_environment({}),
+        inputs=['"a"'],
+        inputs_label={"inputs": "inputs.jsonl", "inputs_sha256": "abc"},
+        fingerprint=UNFINGERPRINTED,
+    )
+
+    assert run.record.engine_version == UNFINGERPRINTED
+    assert run.record.engine_version_source == "unknown"
