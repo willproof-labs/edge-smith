@@ -151,7 +151,8 @@ guides. Change both languages in the same pull request.
 - `ansible-playbook --syntax-check` on every playbook.
 
 Workflows have a read-only token, use only first-party actions and the organization's
-reusable workflows, and never check out credentials. `tests/test_automation.py` enforces these rules.
+reusable workflows, all pinned by commit SHA with their version in a comment, and never check
+out credentials. `tests/test_automation.py` enforces these rules.
 
 ## Releases
 

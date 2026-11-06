@@ -156,9 +156,9 @@ refusé.
 ### D11. Uniquement des GitHub Actions officielles
 
 Les workflows n'utilisent que des actions `actions/*` ; les autres outils viennent de PyPI
-(figés par `poetry.lock`) ou d'une image de conteneur figée. Les actions sont désignées par
-version majeure tant que leurs SHA de commit n'ont pas pu être vérifiés (issue du backlog),
-puis par SHA.
+(figés par `poetry.lock`) ou d'une image de conteneur épinglée par digest. Les actions sont
+épinglées par SHA de commit complet, avec leur version en commentaire, mise à jour par
+Dependabot : un tag peut être déplacé vers un autre code, un SHA ne le peut pas.
 
 ### D12. Build SYCL fp32 sous Linux
 
@@ -176,7 +176,9 @@ n'écrase jamais une plus récente.
 Les formulaires d'issues, la checklist des pull requests, les règles de commit et la
 recherche de secrets viennent du dépôt `willproof-labs/.github` : chaque produit suit la
 même façon de travailler. Ses workflows réutilisables sont la seule exception à D11 : ils
-appartiennent à l'organisation et n'utilisent eux-mêmes que des actions officielles. Le
+appartiennent à l'organisation et n'utilisent eux-mêmes que des actions officielles. Ils sont
+appelés par le SHA de commit d'un tag de version de ce dépôt (`v1.0.0`), jamais par une
+branche, pour que Dependabot propose chaque nouvelle version. Le
 vérificateur de commits est le seul fichier copié, car le hook git local doit fonctionner
 hors ligne.
 
