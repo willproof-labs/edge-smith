@@ -70,6 +70,23 @@ Principales métriques par type :
 `hardware/<alias>.json` contient l'`alias`, la famille d'`os` et, sauf si la politique de
 confidentialité l'interdit, `cpu`, `ram` et `gpus`.
 
+### Champs de mémoire
+
+Les valeurs de mémoire sont en Mio. Ce sont des pics d'**augmentation** : le plus haut
+niveau relevé pendant la mesure, toutes les demi-secondes, moins le niveau mesuré juste
+avant. Un pic plus court que l'intervalle de relevé peut échapper à la mesure.
+
+| Champ | Ce qu'il mesure | `0` signifie | `null` signifie |
+|---|---|---|---|
+| `vram_peak_mb` | la mémoire utilisée sur **l'ensemble des GPU NVIDIA**, pour tout le système, lue avec `nvidia-smi` ; aucun autre GPU n'est couvert | aucune augmentation sur un GPU NVIDIA, comme pour une mesure sur le CPU ou sur un GPU intégré : c'est une mesure, pas « aucune mémoire vidéo » | `nvidia-smi` n'est pas disponible |
+| `ram_peak_mb` | la RAM utilisée par **tout le système**, lue avec psutil ; elle comprend la mémoire qu'un GPU intégré emprunte à la RAM, et celle de tout autre programme | aucune augmentation | psutil n'est pas disponible |
+| `peak_rss_mb` | la mémoire résidente des **processus du programme lui-même** (enregistrements de programmes seulement) | | non mesurable |
+
+Les deux champs de vitesse décrivent tout le système : fermez les autres programmes avant
+de mesurer. Leur sens fait partie du format 1 : mesurer autre chose, comme la VRAM du seul
+processus du moteur, passe par un nouveau champ ou une nouvelle version du format, jamais
+par le même nom.
+
 ## Version du format
 
 `edge-smith-archive.json` nomme l'organisation de l'archive :
