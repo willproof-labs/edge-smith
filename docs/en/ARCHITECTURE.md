@@ -150,8 +150,9 @@ repository commit; any later change is detected and refused.
 ### D11. First-party GitHub Actions only
 
 Workflows use only `actions/*` actions; other tools come from PyPI (pinned by
-`poetry.lock`) or from a pinned container image. Actions are pinned by major version until
-their commit SHAs can be verified (backlog issue), then by SHA.
+`poetry.lock`) or from a container image pinned by digest. Actions are pinned by full commit
+SHA, with their version in a comment that Dependabot updates: a tag can be moved to other
+code, a SHA cannot.
 
 ### D12. SYCL fp32 build on Linux
 
@@ -169,7 +170,8 @@ over a fresher one.
 Issue forms, the pull request checklist, commit rules and the secret scan come from the
 `willproof-labs/.github` repository, so every product follows the same way of working.
 Its reusable workflows are the only exception to D11: they belong to the organization and
-use only first-party actions themselves. The commit checker is the one file copied, because
+use only first-party actions themselves. They are called by the commit SHA of a version tag
+of that repository (`v1.0.0`), never by branch, so that Dependabot proposes each new version. The commit checker is the one file copied, because
 the local git hook must work offline.
 
 ### D15. Local programs speak one JSON line per input

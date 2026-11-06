@@ -159,7 +159,8 @@ dans les deux guides. Modifiez les deux langues dans la même pull request.
 - `ansible-playbook --syntax-check` sur chaque playbook.
 
 Les workflows ont un jeton en lecture seule, n'utilisent que des actions officielles et les
-workflows réutilisables de l'organisation, et ne conservent jamais d'identifiants après le
+workflows réutilisables de l'organisation, tous épinglés par SHA de commit avec leur version
+en commentaire, et ne conservent jamais d'identifiants après le
 checkout. `tests/test_automation.py` impose ces
 règles.
 
