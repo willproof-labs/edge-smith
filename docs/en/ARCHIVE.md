@@ -68,6 +68,22 @@ Main metrics by kind:
 `hardware/<alias>.json` holds the `alias`, the `os` family and, unless the privacy policy
 forbids it, `cpu`, `ram` and `gpus`.
 
+### Memory fields
+
+Memory values are in MiB. They are peaks of an **increase**: the highest level sampled
+during the run, every half second, minus the level measured just before it. A spike shorter
+than the sampling interval can be missed.
+
+| Field | What it measures | `0` means | `null` means |
+|---|---|---|---|
+| `vram_peak_mb` | memory used on **all NVIDIA GPUs** together, for the whole system, read with `nvidia-smi`; no other GPU is covered | no increase on any NVIDIA GPU, as for a run on the CPU or on an integrated GPU: a measurement, not "no video memory" | `nvidia-smi` is not available |
+| `ram_peak_mb` | RAM used by the **whole system**, read with psutil; it includes the memory an integrated GPU borrows from the RAM, and the memory of any other program | no increase | psutil is not available |
+| `peak_rss_mb` | resident memory of the **program's own processes** (program records only) | | not measurable |
+
+Both speed fields describe the whole system: close other programs before measuring. Their
+meaning is part of format 1: measuring something else, such as the VRAM of the engine's
+process only, uses a new field or a new format version, never the same name.
+
 ## Format version
 
 `edge-smith-archive.json` names the layout:
