@@ -52,6 +52,7 @@ Each line of a `.jsonl` file is one JSON object:
 | `day` | ISO day of the measurement; times are never published |
 | `model` | model reference (`gemma4-e2b:Q4_K_M`) or program name |
 | `engine`, `engine_version` | llama.cpp backend and build, or program kind and fingerprint |
+| `engine_version_source` | where `engine_version` comes from: `build` (the binary named itself), `install-manifest` (the release recorded at install time, for a build that reports build 0), `fingerprint` (a program's files), or `unknown`; absent from records made before 6 November 2026 |
 | `placement` | how the work was placed (devices, splits, threads) or which inputs were used |
 | `metrics` | measured values, `null` when a value could not be measured |
 | `hardware` | public hardware summary, or `null` |
