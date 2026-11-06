@@ -54,6 +54,24 @@ def parse_devices(output: str) -> list[Device]:
     ]
 
 
+#: Version, or version source, that nothing could establish.
+UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class EngineVersion:
+    """A build tag and where it comes from.
+
+    Attributes:
+        tag: The build tag, e.g. ``b6990``, or ``unknown``.
+        source: ``build`` (the binary named itself), ``install-manifest`` (the release
+            recorded when the build was installed) or ``unknown``.
+    """
+
+    tag: str
+    source: str
+
+
 def _build_tag(number: object) -> str:
     """Return ``b<number>``, or ``unknown`` for build 0.
 
@@ -318,13 +336,25 @@ class LlamaCppEngine:
         """Return the build tag, e.g. ``b6990``."""
         return parse_version(self._run("llama-cli", ["--version"], timeout=60))
 
-    def version_or_unknown(self) -> str:
-        """Return the build tag: the build's own, else the installed release, else ``unknown``."""
+    def identify(self) -> EngineVersion:
+        """Return the build tag and where it comes from.
+
+        The build's own answer comes first; a build that cannot name itself is named by the
+        release recorded at install time; otherwise the version is ``unknown``.
+        """
         try:
             version = self.version()
         except EdgeSmithError:  # tool missing, failing or printing something unexpected
-            version = "unknown"
-        return self._release if version == "unknown" and self._release else version
+            version = UNKNOWN
+        if version != UNKNOWN:
+            return EngineVersion(version, "build")
+        if self._release:
+            return EngineVersion(self._release, "install-manifest")
+        return EngineVersion(UNKNOWN, UNKNOWN)
+
+    def version_or_unknown(self) -> str:
+        """Return the build tag: the build's own, else the installed release, else ``unknown``."""
+        return self.identify().tag
 
     def bench(
         self,

@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from edge_smith.errors import ConfigError, EdgeSmithError, ProgramError
+from edge_smith.programs.lock import UNFINGERPRINTED
 from edge_smith.programs.session import ProgramProcess
 from edge_smith.programs.spec import ProgramSpec
 from edge_smith.results.record import RunRecord, public_day
@@ -230,6 +231,7 @@ class ProgramBenchmark:
             model=spec.name,
             engine=spec.kind.value,
             engine_version=fingerprint,
+            engine_version_source="unknown" if fingerprint == UNFINGERPRINTED else "fingerprint",
             placement={**inputs_label, "n_inputs": len(inputs)},
             metrics=metrics,
             notes=notes,
