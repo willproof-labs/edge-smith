@@ -27,10 +27,10 @@ jobs:
   # Shared rules of WillProof Labs: commit messages, branch names, test-first order, and a
   # secret scan of the whole history (willproof-labs/.github).
   conventions:
-    uses: willproof-labs/.github/.github/workflows/commit-conventions.yml@3a62abc1a8b0552527ae8ab28b056198b710efa2 # v1.0.0
+    uses: willproof-labs/.github/.github/workflows/commit-conventions.yml@586905a6f3a62b045cd64cb99723a513bc07e7fa # v1.1.0
 
   secrets:
-    uses: willproof-labs/.github/.github/workflows/gitleaks.yml@3a62abc1a8b0552527ae8ab28b056198b710efa2 # v1.0.0
+    uses: willproof-labs/.github/.github/workflows/gitleaks.yml@586905a6f3a62b045cd64cb99723a513bc07e7fa # v1.1.0
 
   quality:
     name: Lint and types
