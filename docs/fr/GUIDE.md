@@ -324,7 +324,8 @@ fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaqu
 - Libérez la mémoire : visez au moins la moitié de la RAM libre avant de mesurer, davantage
   pour un GPU intégré, qui emprunte la RAM du système. Fermez les applications lourdes ;
   Docker Desktop garde une machine virtuelle WSL en marche : quittez-le, puis lancez
-  `wsl --shutdown`. La mémoire des moteurs est mesurée pour tout le système (celle des
+  `wsl --shutdown`. La mémoire des moteurs est mesurée pour tout le système, plus la VRAM
+  des processus du moteur sur les GPU NVIDIA quand le pilote la fournit (celle des
   programmes locaux, processus par processus).
 - Désactivez les « optimiseurs » et « boosters » automatiques des outils du constructeur :
   ils changent priorités et réglages d'énergie sans le dire, et deux mesures ne seraient

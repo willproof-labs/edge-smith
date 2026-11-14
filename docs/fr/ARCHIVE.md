@@ -64,7 +64,7 @@ Principales métriques par type :
 
 | Type | Métriques |
 |---|---|
-| `speed` | `pp_tokens_per_s`, `tg_tokens_per_s`, `pp_stddev`, `tg_stddev`, `vram_peak_mb`, `ram_peak_mb` |
+| `speed` | `pp_tokens_per_s`, `tg_tokens_per_s`, `pp_stddev`, `tg_stddev`, `vram_peak_mb`, `vram_process_peak_mb`, `ram_peak_mb` |
 | `fidelity` | `ppl`, `kld`, `same_top_p` (avec `reference` et `chunks` dans `placement`) |
 | `program` | `n_inputs`, `first_response_s`, `latency_p50_ms`, `latency_p95_ms`, `throughput_per_s`, `total_s`, `peak_rss_mb` |
 
@@ -73,20 +73,23 @@ confidentialité l'interdit, `cpu`, `ram` et `gpus`.
 
 ### Champs de mémoire
 
-Les valeurs de mémoire sont en Mio. Ce sont des pics d'**augmentation** : le plus haut
-niveau relevé pendant la mesure, toutes les demi-secondes, moins le niveau mesuré juste
-avant. Un pic plus court que l'intervalle de relevé peut échapper à la mesure.
+Les valeurs de mémoire sont en Mio. `vram_peak_mb` et `ram_peak_mb` sont des pics
+d'**augmentation** : le plus haut niveau relevé pendant la mesure, toutes les
+demi-secondes, moins le niveau mesuré juste avant. Les autres champs sont des pics de la
+mémoire utilisée par les processus de la mesure elle-même, qui n'existaient pas avant. Un
+pic plus court que l'intervalle de relevé peut échapper à la mesure.
 
 | Champ | Ce qu'il mesure | `0` signifie | `null` signifie |
 |---|---|---|---|
 | `vram_peak_mb` | la mémoire utilisée sur **l'ensemble des GPU NVIDIA**, pour tout le système, lue avec `nvidia-smi` ; aucun autre GPU n'est couvert | aucune augmentation sur un GPU NVIDIA, comme pour une mesure sur le CPU ou sur un GPU intégré : c'est une mesure, pas « aucune mémoire vidéo » | `nvidia-smi` n'est pas disponible |
+| `vram_process_peak_mb` | la mémoire utilisée sur les GPU NVIDIA par les **processus lancés par cette mesure** (le moteur), lue avec `nvidia-smi --query-compute-apps` ; les autres programmes ne comptent pas ; absent des enregistrements antérieurs à #12 | les processus de la mesure n'ont utilisé aucun GPU NVIDIA, comme pour une mesure sur le CPU ou sur un GPU intégré | `nvidia-smi` n'est pas disponible, ou le pilote a masqué la valeur au moins une fois : Windows peut afficher `[N/A]` pour les GPU de portables et grand public (mode WDDM) |
 | `ram_peak_mb` | la RAM utilisée par **tout le système**, lue avec psutil ; elle comprend la mémoire qu'un GPU intégré emprunte à la RAM, et celle de tout autre programme | aucune augmentation | psutil n'est pas disponible |
 | `peak_rss_mb` | la mémoire résidente des **processus du programme lui-même** (enregistrements de programmes seulement) | | non mesurable |
 
-Les deux champs de vitesse décrivent tout le système : fermez les autres programmes avant
-de mesurer. Leur sens fait partie du format 1 : mesurer autre chose, comme la VRAM du seul
-processus du moteur, passe par un nouveau champ ou une nouvelle version du format, jamais
-par le même nom.
+`vram_peak_mb` et `ram_peak_mb` décrivent tout le système : fermez les autres programmes
+avant de mesurer. Leur sens fait partie du format 1 : mesurer autre chose passe par un
+nouveau champ ou une nouvelle version du format, jamais par le même nom. C'est pourquoi la
+VRAM des processus du moteur a son propre champ, `vram_process_peak_mb`.
 
 ## Version du format
 

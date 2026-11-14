@@ -62,7 +62,7 @@ Main metrics by kind:
 
 | Kind | Metrics |
 |---|---|
-| `speed` | `pp_tokens_per_s`, `tg_tokens_per_s`, `pp_stddev`, `tg_stddev`, `vram_peak_mb`, `ram_peak_mb` |
+| `speed` | `pp_tokens_per_s`, `tg_tokens_per_s`, `pp_stddev`, `tg_stddev`, `vram_peak_mb`, `vram_process_peak_mb`, `ram_peak_mb` |
 | `fidelity` | `ppl`, `kld`, `same_top_p` (with `reference` and `chunks` in `placement`) |
 | `program` | `n_inputs`, `first_response_s`, `latency_p50_ms`, `latency_p95_ms`, `throughput_per_s`, `total_s`, `peak_rss_mb` |
 
@@ -71,19 +71,22 @@ forbids it, `cpu`, `ram` and `gpus`.
 
 ### Memory fields
 
-Memory values are in MiB. They are peaks of an **increase**: the highest level sampled
-during the run, every half second, minus the level measured just before it. A spike shorter
-than the sampling interval can be missed.
+Memory values are in MiB. `vram_peak_mb` and `ram_peak_mb` are peaks of an **increase**:
+the highest level sampled during the run, every half second, minus the level measured just
+before it. The other fields are peaks of the memory used by the run's own processes, which
+did not exist before the run. A spike shorter than the sampling interval can be missed.
 
 | Field | What it measures | `0` means | `null` means |
 |---|---|---|---|
 | `vram_peak_mb` | memory used on **all NVIDIA GPUs** together, for the whole system, read with `nvidia-smi`; no other GPU is covered | no increase on any NVIDIA GPU, as for a run on the CPU or on an integrated GPU: a measurement, not "no video memory" | `nvidia-smi` is not available |
+| `vram_process_peak_mb` | memory used on NVIDIA GPUs by the **processes this run started** (the engine), read with `nvidia-smi --query-compute-apps`; other programs do not count; absent from records made before #12 | the run's processes used no NVIDIA GPU, as for a run on the CPU or on an integrated GPU | `nvidia-smi` is not available, or the driver hid the value at least once: Windows can report `[N/A]` for laptop and consumer GPUs (WDDM mode) |
 | `ram_peak_mb` | RAM used by the **whole system**, read with psutil; it includes the memory an integrated GPU borrows from the RAM, and the memory of any other program | no increase | psutil is not available |
 | `peak_rss_mb` | resident memory of the **program's own processes** (program records only) | | not measurable |
 
-Both speed fields describe the whole system: close other programs before measuring. Their
-meaning is part of format 1: measuring something else, such as the VRAM of the engine's
-process only, uses a new field or a new format version, never the same name.
+`vram_peak_mb` and `ram_peak_mb` describe the whole system: close other programs before
+measuring. Their meaning is part of format 1: measuring something else uses a new field or a
+new format version, never the same name. This is why the VRAM of the engine's processes has
+its own field, `vram_process_peak_mb`.
 
 ## Format version
 
