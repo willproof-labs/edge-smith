@@ -313,7 +313,8 @@ The audit changes nothing; each line says what to fix. `--deep` also re-hashes e
 - Free the memory: aim for at least half of the RAM free before measuring, more for an
   integrated GPU, which borrows system RAM. Close heavy applications; Docker Desktop keeps a
   WSL virtual machine running, so quit it, then run `wsl --shutdown`. Engine memory is
-  measured system-wide (local programs are measured process by process).
+  measured system-wide, plus the VRAM of the engine's own processes on NVIDIA GPUs where the
+  driver reports it (local programs are measured process by process).
 - Turn off automatic "optimisers" and boosters of the manufacturer's tools: they change
   priorities and power settings without telling you, so two runs would not be comparable.
 - Do not use the machine while it measures.

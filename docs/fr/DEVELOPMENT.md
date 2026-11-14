@@ -113,8 +113,9 @@ so that*) et des scénarios *Given / When / Then* :
 """Measure peak memory while a benchmark runs.
 
 Why: llama-bench reports speed, not memory.
-Role: samples NVIDIA VRAM and system RAM; reports the peak increase.
-Not here: per-process VRAM (#12).
+Role: samples NVIDIA VRAM and system RAM and reports the peak increase; samples the VRAM of
+the run's own processes and reports its peak (#12).
+Not here: GPUs other than NVIDIA.
 """
 ```
 
