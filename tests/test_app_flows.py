@@ -89,7 +89,7 @@ class FixedMemory:
         pass
 
     def stop(self) -> MemoryPeak:
-        return MemoryPeak(1800, 600)
+        return MemoryPeak(1800, 600, 1700)
 
 
 class WindowsLike(Platform):
@@ -195,6 +195,7 @@ def test_complete_first_session(lab: tuple[EdgeSmith, Output, WindowsLike]) -> N
     assert "vulkan     installed (b12017)" in text
     assert "Vulkan0    NVIDIA GeForce RTX 4060 Laptop GPU (4096 MiB)" in text
     assert "generation 35.0 t/s" in text
+    assert "VRAM peak 1800 MB (run processes 1700 MB)" in text
     assert "mean KLD 0.0218" in text
 
 

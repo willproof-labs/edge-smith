@@ -36,7 +36,7 @@ class FixedMemoryProbe:
         self.started += 1
 
     def stop(self) -> MemoryPeak:
-        return MemoryPeak(vram_mb=2100, ram_mb=900)
+        return MemoryPeak(vram_mb=2100, ram_mb=900, process_vram_mb=1900)
 
 
 def bench_output(pp: float = 800.0, tg: float = 40.0) -> str:
@@ -91,6 +91,7 @@ def test_speed_benchmark_records_speed_and_memory(project: ProjectPaths) -> None
     assert record.metrics["pp_tokens_per_s"] == 800.0
     assert record.metrics["tg_tokens_per_s"] == 40.0
     assert record.metrics["vram_peak_mb"] == 2100
+    assert record.metrics["vram_process_peak_mb"] == 1900
     assert probe.started == 1
     assert store.records("speed") == [record]
 

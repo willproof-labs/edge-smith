@@ -66,6 +66,22 @@ def test_trade_off_joins_each_machine_speed_with_device_independent_fidelity(
     assert "| machine-a1b2c3 | gemma4-e2b:Q8_0 |" in trade_off
 
 
+def test_speed_shows_the_vram_of_the_run_processes(project: ProjectPaths) -> None:
+    """#12: system-wide and per-process VRAM side by side."""
+    store = ResultStore(project.results_dir, Redactor(SensitiveTerms([])))
+    store.append(
+        record(
+            "speed",
+            "gemma4-e2b:Q4_K_M",
+            {"tg_tokens_per_s": 45, "vram_peak_mb": 2071, "vram_process_peak_mb": 1890},
+        )
+    )
+    speed = MarkdownReport(store).render().split("## Speed", 1)[1]
+
+    assert "process VRAM MB" in speed
+    assert "| 2071 | 1890 |" in speed
+
+
 def test_empty_store_gives_a_helpful_report(project: ProjectPaths) -> None:
     store = ResultStore(project.results_dir, Redactor(SensitiveTerms([])))
 
