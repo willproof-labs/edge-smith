@@ -77,13 +77,31 @@ poetry run edge-smith quickstart
 | [Mises à niveau](docs/fr/UPGRADES.md) | ce qui demande plus de matériel, et lequel |
 | [Contribuer](CONTRIBUTING.fr.md) | comment proposer un changement |
 
-## État
+## État et feuille de route
 
-La phase 1 (cœur natif) est implémentée et testée sans matériel ; son premier essai sur une
-vraie machine avec GPU est la prochaine étape. La phase 2 a commencé avec le moteur de
-programmes locaux ; les suites d'évaluation par tâche et l'énergie par lot suivent. Les
-phases 3 à 5 (vue MLflow, évaluateurs de qualité en conteneurs, assistant de code et autres
-appareils) viennent ensuite, sur le tableau du projet.
+**v0.1.0**, la première version publique ([#15](https://github.com/willproof-labs/edge-smith/issues/15)) : le cœur natif, mesuré sur
+un vrai portable avec un CPU, un GPU NVIDIA et un GPU intégré Intel.
+
+- Moteurs llama.cpp vérifiés et modèles à empreinte, épinglés sur des versions exactes.
+- Vitesse et pic de mémoire (pour tout le système, et par processus quand le pilote le
+  fournit), fidélité par rapport à une référence Q8_0, balayages de placement et rapport de
+  compromis.
+- Programmes locaux, mesurés comme les moteurs.
+- Une archive des résultats séparée, dans un format documenté.
+- Contrôles de sécurité et de confidentialité, avec un audit en lecture seule.
+
+**v0.2.0** ([#51](https://github.com/willproof-labs/edge-smith/issues/51)) : choisir un modèle pour du travail de code en local.
+
+- Gemma 4 QAT et de petits modèles de code dans le catalogue ([#48](https://github.com/willproof-labs/edge-smith/issues/48)).
+- HumanEval+ dans un bac à sable isolé, sans réseau et sans repli sur l'hôte
+  ([#19](https://github.com/willproof-labs/edge-smith/issues/19)).
+- La mémoire GPU par processus sous Windows, et la mémoire qu'un GPU intégré emprunte à la
+  RAM ([#50](https://github.com/willproof-labs/edge-smith/issues/50)).
+
+**Ensuite**, phase par phase ([jalons](https://github.com/willproof-labs/edge-smith/milestones)) : suites d'évaluation par tâche avec un
+seuil de qualité et énergie par lot (phase 2), une vue MLflow (phase 3), des évaluateurs de
+qualité en conteneurs (phase 4), un assistant de code local et d'autres appareils : Mac,
+Android, iPhone (phase 5).
 
 ## Licence
 

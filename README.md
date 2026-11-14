@@ -73,12 +73,30 @@ poetry run edge-smith quickstart
 | [Upgrades](docs/en/UPGRADES.md) | what needs more hardware, and which |
 | [Contributing](CONTRIBUTING.md) | how to propose a change |
 
-## Status
+## Status and roadmap
 
-Phase 1 (native core) is implemented and tested without hardware; its first run on a real
-GPU machine is the next step. Phase 2 has started with the local program engine; task
-evaluation suites and energy per batch come next. Phases 3 to 5 (MLflow view, containerised
-quality evaluators, coding assistant and other devices) follow, on the project board.
+**v0.1.0**, the first public release ([#15](https://github.com/willproof-labs/edge-smith/issues/15)): the native core, measured on a
+real laptop with a CPU, an NVIDIA GPU and an Intel integrated GPU.
+
+- Verified llama.cpp engines and fingerprinted models, pinned to exact versions.
+- Speed and peak memory (system-wide, and per process where the driver reports it),
+  fidelity against a Q8_0 reference, placement sweeps and the trade-off report.
+- Local programs, measured like engines.
+- A separate results archive, in a documented format.
+- Security and privacy controls, with a read-only audit.
+
+**v0.2.0** ([#51](https://github.com/willproof-labs/edge-smith/issues/51)): choosing a model for local coding work.
+
+- Gemma 4 QAT and small coding models in the catalog ([#48](https://github.com/willproof-labs/edge-smith/issues/48)).
+- HumanEval+ in an isolated sandbox, with no network and no fallback to the host
+  ([#19](https://github.com/willproof-labs/edge-smith/issues/19)).
+- Per-process GPU memory on Windows, and the memory an integrated GPU borrows from the RAM
+  ([#50](https://github.com/willproof-labs/edge-smith/issues/50)).
+
+**Then**, phase by phase ([milestones](https://github.com/willproof-labs/edge-smith/milestones)): task evaluation suites with a quality
+floor and energy per batch (phase 2), an MLflow view (phase 3), containerised quality
+evaluators (phase 4), a local coding assistant and other devices: Mac, Android, iPhone
+(phase 5).
 
 ## License
 
