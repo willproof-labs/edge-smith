@@ -368,7 +368,8 @@ class EdgeSmith:
         self.out(
             f"prompt {metrics.get('pp_tokens_per_s')} t/s, "
             f"generation {metrics.get('tg_tokens_per_s')} t/s, "
-            f"VRAM peak {metrics.get('vram_peak_mb')} MB"
+            f"VRAM peak {metrics.get('vram_peak_mb')} MB "
+            f"(run processes {metrics.get('vram_process_peak_mb')} MB)"
         )
 
     def bench_fidelity(

@@ -74,7 +74,13 @@ class SpeedBenchmark:
             outcome = f"{notes} failed: {error}".strip()
         finally:
             peak = self._memory.stop()
-        metrics.update({"vram_peak_mb": peak.vram_mb, "ram_peak_mb": peak.ram_mb})
+        metrics.update(
+            {
+                "vram_peak_mb": peak.vram_mb,
+                "vram_process_peak_mb": peak.process_vram_mb,
+                "ram_peak_mb": peak.ram_mb,
+            }
+        )
         version = engine.identify()
         record = RunRecord(
             kind="speed",
