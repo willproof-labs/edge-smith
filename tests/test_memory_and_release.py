@@ -27,6 +27,8 @@ def test_probe_reports_the_peak_increase_over_the_baseline() -> None:
     calls = {"nvidia": 0, "ram": 0}
 
     def nvidia(args: Sequence[str]) -> CommandResult:
+        if "--query-gpu=memory.used" not in args:
+            return ok("")  # no process on the GPU
         calls["nvidia"] += 1
         return ok(f"{vram[min(calls['nvidia'], len(vram)) - 1]}\n")
 
@@ -44,7 +46,7 @@ def test_probe_reports_the_peak_increase_over_the_baseline() -> None:
         time.sleep(0.005)  # wait for every sample, whatever the timer resolution
     peak = probe.stop()
 
-    assert peak == MemoryPeak(vram_mb=1600, ram_mb=300)
+    assert (peak.vram_mb, peak.ram_mb) == (1600, 300)
 
 
 def test_probe_without_nvidia_reports_unknown_vram() -> None:
@@ -54,14 +56,77 @@ def test_probe_without_nvidia_reports_unknown_vram() -> None:
     peak = probe.stop()
 
     assert peak.vram_mb is None
+    assert peak.process_vram_mb is None
     assert peak.ram_mb == 0
+
+
+def test_nvidia_reports_vram_per_process() -> None:
+    """#12: [N/A] is what nvidia-smi prints when the driver hides it (Windows WDDM)."""
+    runner = FakeRunner({"nvidia-smi": ok("4120, 512\n7788, [N/A]\n")})
+
+    assert NvidiaSmi(runner).process_memory_mb() == {4120: 512, 7788: None}
+    assert "--query-compute-apps=pid,used_memory" in runner.calls[0]
+
+
+def test_a_process_on_two_gpus_counts_both() -> None:
+    """#12: one hidden value hides the total, never a partial sum."""
+    answer = "4120, 512\n4120, 256\n7788, 32\n7788, [N/A]\n"
+    usage = NvidiaSmi(FakeRunner({"nvidia-smi": ok(answer)})).process_memory_mb()
+
+    assert usage == {4120: 768, 7788: None}
+
+
+def test_nvidia_without_tooling_reports_no_process_memory() -> None:
+    assert NvidiaSmi(FakeRunner()).process_memory_mb() is None
+
+
+def run_probe(apps: Sequence[str], run_pids: set[int]) -> MemoryPeak:
+    """Sample every answer of --query-compute-apps once, then stop."""
+    answers = {"apps": 0}
+
+    def nvidia(args: Sequence[str]) -> CommandResult:
+        if "--query-gpu=memory.used" in args:
+            return ok("1000\n")
+        answers["apps"] += 1
+        return ok(apps[min(answers["apps"], len(apps)) - 1])
+
+    probe = PollingMemoryProbe(
+        NvidiaSmi(FakeRunner({"nvidia-smi": nvidia})),
+        interval=0.001,
+        ram_reader=lambda: 100,
+        run_pids=lambda: run_pids,
+    )
+    probe.start()
+    deadline = time.monotonic() + 10
+    while answers["apps"] < len(apps) and time.monotonic() < deadline:
+        time.sleep(0.005)
+    return probe.stop()
+
+
+def test_probe_reports_the_peak_vram_of_the_runs_processes() -> None:
+    """#12: another program on the GPU (pid 99) does not count."""
+    apps = ["99, 5000\n", "10, 300\n99, 5000\n", "10, 900\n99, 5000\n", "10, 600\n99, 5000\n"]
+
+    assert run_probe(apps, run_pids={10}).process_vram_mb == 900
+
+
+def test_process_vram_is_zero_when_the_run_stays_off_the_gpu() -> None:
+    """#12: a run on the CPU or on an integrated GPU has no NVIDIA process."""
+    assert run_probe(["99, 5000\n", "99, 5000\n"], run_pids={10}).process_vram_mb == 0
+
+
+def test_process_vram_is_unknown_when_the_driver_hides_it() -> None:
+    """#12: one hidden sample is enough to make the peak unknown, never a guess."""
+    apps = ["10, 300\n", "10, [N/A]\n", "10, 200\n"]
+
+    assert run_probe(apps, run_pids={10}).process_vram_mb is None
 
 
 def test_no_memory_probe_measures_nothing() -> None:
     probe = NoMemoryProbe()
     probe.start()
 
-    assert probe.stop() == MemoryPeak(None, None)
+    assert probe.stop() == MemoryPeak(None, None, None)
 
 
 # --- GitHub releases -----------------------------------------------------------------------
