@@ -118,6 +118,7 @@ class MarkdownReport:
                 r.metrics.get("pp_tokens_per_s"),
                 r.metrics.get("tg_tokens_per_s"),
                 r.metrics.get("vram_peak_mb"),
+                r.metrics.get("vram_process_peak_mb"),
                 r.day,
                 "failed" if "failed:" in r.notes else "",
             ]
@@ -131,6 +132,7 @@ class MarkdownReport:
             "prompt t/s",
             "generation t/s",
             "VRAM peak MB",
+            "process VRAM MB",
             "day",
             "status",
         ]
