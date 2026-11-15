@@ -159,11 +159,15 @@ measures how different, with `llama-perplexity`:
   are from those of the reference; 0 means identical, and it is the most sensitive measure;
 - **same top token**: how often both models would pick the same next token.
 
-The reference logits are computed once and cached in `datasets/kld/`. They are large (about
-the vocabulary size times 2 bytes per scored token): the default of 20 chunks of 512 tokens
-keeps them around 3 GB for a 262k-token vocabulary. Raise `--chunks` for tighter error bars.
+The reference logits are computed once per engine, build and placement, and cached in
+`datasets/kld/`: a record always compares a candidate and a reference computed the same way.
+They are large (about the vocabulary size times 2 bytes per scored token): the default of 20
+chunks of 512 tokens keeps them around 3 GB for a 262k-token vocabulary. Raise `--chunks`
+for tighter error bars. Files cached before edge-smith tracked the engine (#58) are never
+reused: delete them from `datasets/kld/` to free the space.
 
-Fidelity does not depend on the device: measure it once, on the most convenient machine.
+Fidelity depends little on the device, but engines do not compute exactly the same numbers:
+compare fidelity records of the same engine.
 
 ## 9. Placement sweeps
 
