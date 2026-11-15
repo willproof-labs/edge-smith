@@ -10,7 +10,6 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BACKLOG = ROOT / ".github" / "project" / "backlog.toml"
 ORG_LABELS = {
     "type:bug",
     "type:feature",
@@ -36,16 +35,9 @@ def test_organization_templates_are_not_overridden() -> None:
     assert not (ROOT / ".github" / "pull_request_template.md").exists()
 
 
-def test_backlog_issues_use_existing_milestones_and_labels() -> None:
-    backlog = load(BACKLOG)
-    project_labels = {label["name"] for label in load(ROOT / ".github" / "labels.toml")["labels"]}
-    milestones = {milestone["title"] for milestone in backlog["milestones"]}
-    titles = [issue["title"] for issue in backlog["issues"]]
-
-    assert len(titles) == len(set(titles))
-    for issue in backlog["issues"]:
-        assert issue["milestone"] in milestones, issue["title"]
-        assert set(issue["labels"]) <= ORG_LABELS | project_labels, issue["title"]
+def test_no_backlog_seed_remains_once_the_board_exists() -> None:
+    """#53: the seed was applied, then deleted; the issues are the backlog."""
+    assert not list(ROOT.glob(".github/project/*.toml"))
 
 
 def test_project_labels_do_not_redefine_shared_ones() -> None:
@@ -54,12 +46,3 @@ def test_project_labels_do_not_redefine_shared_ones() -> None:
     assert len(names) == len(set(names))
     assert not set(names) & ORG_LABELS
     assert all(name.startswith("area:") for name in names)
-
-
-def test_the_strategy_steps_are_planned() -> None:
-    backlog = load(BACKLOG)
-    titles = " ".join(issue["title"] for issue in backlog["issues"]).lower()
-
-    for step in ("local program engine", "task evaluation suites", "energy"):
-        assert step in titles, step
-    assert any("Phase 2 - Task quality" in m["title"] for m in backlog["milestones"])
