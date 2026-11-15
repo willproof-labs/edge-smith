@@ -46,3 +46,31 @@ def test_project_labels_do_not_redefine_shared_ones() -> None:
     assert len(names) == len(set(names))
     assert not set(names) & ORG_LABELS
     assert all(name.startswith("area:") for name in names)
+
+
+def test_the_licence_file_is_the_one_declared_in_pyproject() -> None:
+    """#26: a public repository needs its licence text, Apache-2.0 as decided."""
+    text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+
+    assert load(ROOT / "pyproject.toml")["project"]["license"] == "Apache-2.0"
+    assert "Apache License" in text
+    assert "Version 2.0, January 2004" in text
+    assert "END OF TERMS AND CONDITIONS" in text
+
+
+DOCS_WITH_CLONE = ["README.md", "README.fr.md", "docs/en/GUIDE.md", "docs/fr/GUIDE.md"]
+
+
+def test_the_docs_clone_the_organization_repository() -> None:
+    """#26: once public, readers clone willproof-labs/edge-smith, not a placeholder."""
+    for name in DOCS_WITH_CLONE:
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "YOUR-ACCOUNT" not in text, name
+        assert "git clone https://github.com/willproof-labs/edge-smith.git" in text, name
+
+
+def test_both_readmes_show_their_badges() -> None:
+    for name in ("README.md", "README.fr.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "<!-- Badges" not in text, name
+        assert "actions/workflows/ci.yml/badge.svg" in text, name
