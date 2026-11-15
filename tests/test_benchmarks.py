@@ -154,6 +154,56 @@ def test_fidelity_compares_a_quantization_to_its_reference(project: ProjectPaths
     assert "--chunks" in references[0]
 
 
+def reference_runs(project: ProjectPaths, engines: Sequence[tuple[str, str]]) -> int:
+    """Compare a Q4 with its Q8 reference once per (engine name, ``--version`` output)."""
+    calls: list[list[str]] = []
+
+    def perplexity(args: Sequence[str]) -> CommandResult:
+        calls.append(list(args))
+        if "--kl-divergence" in args:
+            return ok(
+                stderr="Mean PPL(Q) : 15.1 ± 0.1\nMean    KLD:   0.0218 ±   0.0002\n"
+                "Same top p: 94.5 ±  0.06 %\n"
+            )
+        Path(args[args.index("--kl-divergence-base") + 1]).write_bytes(b"logits")
+        return ok(stderr="Final estimate: PPL = 14.9 +/- 0.1\n")
+
+    text = write_file(project.datasets_dir / "wiki.test.raw", "text")
+    benchmark = FidelityBenchmark(
+        make_store(project), "machine-a1b2c3", project.datasets_dir / "kld", clock=lambda: TODAY
+    )
+    for name, version in engines:
+        runner = FakeRunner({"llama-perplexity": perplexity, "llama-cli": ok(stderr=version)})
+        benchmark.compare(
+            make_engine(project, runner, name),
+            candidate=("gemma4-e2b:Q4_K_M", Path("q4.gguf")),
+            reference=("gemma4-e2b:Q8_0", Path("q8.gguf")),
+            text_file=text,
+            placement=Placement(),
+        )
+    return len([call for call in calls if "--kl-divergence" not in call])
+
+
+def test_each_engine_computes_its_own_reference(project: ProjectPaths) -> None:
+    """#58: a CUDA record must not reuse the reference logits computed on the CPU."""
+    engines = [("cpu", "version: 6990 (abc)"), ("cuda", "version: 6990 (abc)")]
+
+    assert reference_runs(project, engines) == 2
+
+
+def test_another_build_of_an_engine_computes_a_new_reference(project: ProjectPaths) -> None:
+    engines = [("cuda", "version: 6990 (abc)"), ("cuda", "version: 7001 (def)")]
+
+    assert reference_runs(project, engines) == 2
+
+
+def test_a_reference_from_an_unknown_build_is_never_reused(project: ProjectPaths) -> None:
+    """#58: two unknown builds may differ, so their logits are not shared."""
+    engines = [("cuda", "version: 0 (unknown)"), ("cuda", "version: 0 (unknown)")]
+
+    assert reference_runs(project, engines) == 2
+
+
 # --- placement sweeps ----------------------------------------------------------------------
 SWEEP = """
 name = "gpu-igpu"
