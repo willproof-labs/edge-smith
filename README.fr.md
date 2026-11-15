@@ -30,6 +30,26 @@ bonne réponse dépend de la machine.
 Les modèles de langage sont mesurés aujourd'hui avec llama.cpp ; d'autres familles de modèles
 (voix, vision) ont vocation à s'y brancher comme nouveaux moteurs.
 
+## Pourquoi « smith »
+
+En anglais, un *smith* est un artisan du métal. Ici, c'est plutôt un mécanicien.
+
+Il y a longtemps, un de mes managers m'a dit : « Tu ne fonctionnes pas comme un chercheur ou
+un ingénieur, mais plutôt comme un mécanicien : c'est quand tu as les mains dans le moteur
+que tu comprends comment il fonctionne, pas en lisant les avis ou la notice. » J'ai intégré
+cette philosophie dans mon travail : toujours vérifier, toujours tester, toujours challenger,
+sur mes données, dans mon contexte. Oui, c'est plus long. Oui, ça a déjà été fait. Mais ça
+m'a toujours apporté une vraie compétence, et un œil critique qui influence toute ma
+carrière.
+
+edge-smith, c'est moi qui me méfie de la confiance aveugle dans les grands modèles.
+edge-smith, c'est moi qui veux mettre les mains dedans, et savoir comment fonctionnent
+réellement les LLM et à quoi ils servent. edge-smith, c'est moi qui n'ai pas les moyens
+d'acheter des machines hors de prix, ou de payer des abonnements que je ne suis pas sûr de
+rentabiliser. edge-smith, c'est moi qui veux donner des conseils éclairés, et pas juste un
+« Trust me, bro ». edge-smith, c'est moi qui cherche à savoir jusqu'où on peut aller, avec
+trois bouts de ficelle, sans compromettre ma sécurité, ma vie privée et ma crédibilité.
+
 ## Fonctionnalités
 
 - **Moteurs vérifiés** : builds officielles de llama.cpp (CPU, CUDA, Vulkan, SYCL...)

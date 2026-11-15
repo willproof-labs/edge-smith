@@ -27,6 +27,24 @@ trades quality for speed and memory, and the right answer depends on the machine
 Language models are measured today through llama.cpp; other model families (speech,
 vision) are meant to plug in as new engines.
 
+## Why "smith"
+
+A *smith* is a craftsman who works metal. Here, it is closer to a mechanic.
+
+A long time ago, one of my managers told me: "You don't work like a researcher or an
+engineer, but like a mechanic: it is when your hands are in the engine that you understand
+how it works, not by reading reviews or the manual." I made this philosophy part of my work:
+always check, always test, always challenge, on my own data, in my own context. Yes, it
+takes longer. Yes, it has been done before. But it has always given me real skill, and a
+critical eye that shapes my whole career.
+
+edge-smith is me, wary of blind trust in large models. edge-smith is me, wanting to get my
+hands in, and to know how LLMs really work and what they are really good for. edge-smith is
+me, without the means to buy overpriced machines or pay for subscriptions I am not sure will
+pay off. edge-smith is me, wanting to give informed advice, not just a "trust me, bro".
+edge-smith is me, finding out how far one can go with duct tape and a shoestring, without
+compromising my security, my privacy or my credibility.
+
 ## Features
 
 - **Verified engines**: official llama.cpp builds (CPU, CUDA, Vulkan, SYCL...) installed

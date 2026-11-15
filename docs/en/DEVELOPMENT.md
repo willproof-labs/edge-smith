@@ -195,11 +195,28 @@ Issue forms and the pull request checklist come from the organization.
 
 ## Going public
 
-edge-smith stays private until a first version runs on real hardware and results can no
-longer enter the repository (#36). Then:
+edge-smith goes public once a first version runs on real hardware and results can no
+longer enter the repository (#36). The checklist (#26), valid for any repository of the
+organization:
 
-- [ ] check that no result file was ever committed: `git log --all -- results/` prints nothing
-- [ ] choose the license (Apache-2.0 is proposed) and add the `LICENSE` file
-- [ ] protect `main`: pull requests only, checks required
-- [ ] uncomment the badges block of both READMEs
-- [ ] list edge-smith on the organization's home page, in both languages
+Before
+- [ ] no result or private file was ever committed: `git log --all -- results/ private/`
+  prints nothing
+- [ ] every dependency's licence is compatible with the project's: Insights → Dependency
+  graph → Export SBOM
+- [ ] a `LICENSE` file matches the licence declared in `pyproject.toml`
+- [ ] `main` is protected by a ruleset: pull requests only (rebase), required checks, no
+  force push, no deletion
+- [ ] badges shown, documentation clones the organization's repository, no backlog seed left
+- [ ] an independent review: a fresh assistant session that has not seen the work audits a
+  bundle of every branch and tag (`git bundle create … --all`) against this list, changes
+  nothing and reports its findings on the issue
+
+At the switch
+- [ ] private vulnerability reporting enabled, as `SECURITY.md` promises
+- [ ] code scanning (CodeQL default setup) and secret scanning with push protection enabled
+- [ ] the organization's home page lists the repository, in both languages
+
+After
+- [ ] the first release: its build provenance attestations need a public repository on our
+  plan

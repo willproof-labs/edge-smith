@@ -206,12 +206,30 @@ Les formulaires d'issues et la checklist des pull requests viennent de l'organis
 
 ## Rendre public
 
-edge-smith reste privé jusqu'à une première version qui tourne sur du vrai matériel, et tant
-que des résultats peuvent entrer dans le dépôt (#36). Ensuite :
+edge-smith devient public une fois qu'une première version tourne sur du vrai matériel et
+que des résultats ne peuvent plus entrer dans le dépôt (#36). La checklist (#26), valable
+pour tout dépôt de l'organisation :
 
-- [ ] vérifier qu'aucun fichier de résultats n'a jamais été committé :
-  `git log --all -- results/` n'affiche rien
-- [ ] choisir la licence (Apache-2.0 est proposée) et ajouter le fichier `LICENSE`
-- [ ] protéger `main` : pull requests seulement, vérifications obligatoires
-- [ ] décommenter le bloc de badges des deux README
-- [ ] ajouter edge-smith à la page d'accueil de l'organisation, dans les deux langues
+Avant
+- [ ] aucun résultat ni fichier privé n'a jamais été committé :
+  `git log --all -- results/ private/` n'affiche rien
+- [ ] la licence de chaque dépendance est compatible avec celle du projet : Insights →
+  Dependency graph → Export SBOM
+- [ ] un fichier `LICENSE` correspond à la licence déclarée dans `pyproject.toml`
+- [ ] `main` est protégé par un ruleset : pull requests seulement (rebase), vérifications
+  obligatoires, ni force push ni suppression
+- [ ] badges affichés, documentation qui clone le dépôt de l'organisation, plus de graine de
+  backlog
+- [ ] une relecture indépendante : une session d'assistant neuve, qui n'a pas vu le travail,
+  audite un bundle de toutes les branches et de tous les tags (`git bundle create … --all`)
+  selon cette liste, ne modifie rien et rend ses constats sur l'issue
+
+Au passage
+- [ ] signalement privé des vulnérabilités activé, comme le promet `SECURITY.md`
+- [ ] analyse de code (CodeQL, configuration par défaut) et détection de secrets avec
+  protection au push activées
+- [ ] la page d'accueil de l'organisation cite le dépôt, dans les deux langues
+
+Après
+- [ ] la première release : ses attestations de provenance exigent un dépôt public sur notre
+  offre
