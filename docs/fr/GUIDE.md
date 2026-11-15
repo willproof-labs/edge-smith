@@ -18,7 +18,7 @@ téléchargements de llama.cpp et des modèles, tous deux vérifiés.
 ## 2. Installation
 
 ```powershell
-git clone https://github.com/YOUR-ACCOUNT/edge-smith.git
+git clone https://github.com/willproof-labs/edge-smith.git
 cd edge-smith
 poetry lock
 poetry install

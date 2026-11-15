@@ -2,11 +2,9 @@
 
 *[English version](README.md)*
 
-<!-- Badges : à décommenter quand le dépôt devient public (voir « Rendre public » dans DEVELOPMENT).
 [![CI](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml/badge.svg)](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml)
 ![License](https://img.shields.io/github/license/willproof-labs/edge-smith)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
--->
 
 **Trouver le meilleur petit modèle d'IA que vos appareils peuvent vraiment faire tourner :
 mesuré sur votre propre matériel, pas deviné.**
@@ -56,7 +54,7 @@ Les modèles de langage sont mesurés aujourd'hui avec llama.cpp ; d'autres fami
 ## Démarrage rapide
 
 ```powershell
-git clone https://github.com/YOUR-ACCOUNT/edge-smith.git
+git clone https://github.com/willproof-labs/edge-smith.git
 cd edge-smith
 poetry lock
 poetry install
@@ -105,4 +103,4 @@ Android, iPhone (phase 5).
 
 ## Licence
 
-Apache-2.0 (voir `pyproject.toml`).
+Apache-2.0 : voir [LICENSE](LICENSE).

@@ -2,11 +2,9 @@
 
 *[Version française](README.fr.md)*
 
-<!-- Badges: uncomment once the repository is public (see "Going public" in DEVELOPMENT).
 [![CI](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml/badge.svg)](https://github.com/willproof-labs/edge-smith/actions/workflows/ci.yml)
 ![License](https://img.shields.io/github/license/willproof-labs/edge-smith)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
--->
 
 **Find the best small AI model your devices can really run: measured on your own hardware,
 not guessed.**
@@ -52,7 +50,7 @@ vision) are meant to plug in as new engines.
 ## Quick start
 
 ```powershell
-git clone https://github.com/YOUR-ACCOUNT/edge-smith.git
+git clone https://github.com/willproof-labs/edge-smith.git
 cd edge-smith
 poetry lock
 poetry install
@@ -100,4 +98,4 @@ evaluators (phase 4), a local coding assistant and other devices: Mac, Android, 
 
 ## License
 
-Apache-2.0 (see `pyproject.toml`).
+Apache-2.0: see [LICENSE](LICENSE).
