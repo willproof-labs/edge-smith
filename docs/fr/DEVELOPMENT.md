@@ -190,20 +190,19 @@ reste éteint tant que la variable de dépôt `EDGE_SMITH_SELF_HOSTED` ne vaut p
 
 ## Projet GitHub
 
-La graine du backlog (jalons par phase, issues) est versionnée dans
-`.github/project/backlog.toml`, et les étiquettes propres à edge-smith dans
-`.github/labels.toml`. Les outils de l'organisation les créent sur GitHub, depuis un clone
-de `willproof-labs/.github` ; ils affichent le plan et ne changent rien sans `--apply` :
+Le backlog, ce sont les issues du tableau `edge-smith`. Le tableau a été créé à partir d'une graine avec l'outil `tools.bootstrap_project` de
+l'organisation, puis la graine a été supprimée (#53), comme le demande la règle de
+l'organisation : il n'y a qu'une source de vérité.
+
+Les étiquettes propres à edge-smith restent versionnées dans `.github/labels.toml`. L'outil
+de l'organisation les applique, depuis un clone de `willproof-labs/.github` ; il affiche le
+plan et ne change rien sans `--apply` :
 
 ```bash
-gh auth refresh -s project
 python -m tools.setup_repository --repo willproof-labs/edge-smith --product --labels ../edge-smith/.github/labels.toml --apply
-python -m tools.bootstrap_project --repo willproof-labs/edge-smith --title edge-smith --backlog ../edge-smith/.github/project/backlog.toml --apply
 ```
 
-Une fois le tableau créé, supprimez la graine dans un commit qui référence l'issue
-d'amorçage : à partir de là, le backlog, ce sont les issues. Les formulaires d'issues et la
-checklist des pull requests viennent de l'organisation.
+Les formulaires d'issues et la checklist des pull requests viennent de l'organisation.
 
 ## Rendre public
 
