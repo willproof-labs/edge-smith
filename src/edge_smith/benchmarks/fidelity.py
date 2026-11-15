@@ -5,19 +5,22 @@ different tokens. llama.cpp's KL-divergence mode compares, token by token, the p
 distribution of the candidate with the one of the reference (typically the Q8_0 file of
 the same model), which is the most sensitive cheap measure of quantization damage.
 
-The reference logits are computed once per (reference, context, chunks) and cached in
-``datasets/kld/``. They are large: roughly ``vocabulary size x 2 bytes`` per scored token,
-which is why runs are limited to a number of chunks by default.
+The reference logits are computed once per (reference, engine, build, placement, context,
+chunks) and cached in ``datasets/kld/``, so a record never mixes two engines (#58); logits
+from a build that cannot be identified are recomputed every time. They are large: roughly
+``vocabulary size x 2 bytes`` per scored token, which is why runs are limited to a number
+of chunks by default.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
-from edge_smith.engines.llama_cpp import LlamaCppEngine, PerplexityResult, Placement
+from edge_smith.engines.llama_cpp import UNKNOWN, LlamaCppEngine, PerplexityResult, Placement
 from edge_smith.results.record import RunRecord, public_day
 from edge_smith.results.store import ResultStore
 
@@ -55,10 +58,19 @@ class FidelityBenchmark:
         self._cache = cache_dir
         self._clock = clock
 
-    def reference_file(self, reference: str, context: int, chunks: int | None) -> Path:
-        """Return where the logits of ``reference`` are cached."""
-        name = f"{_file_label(reference)}-ctx{context}-chunks{chunks or 'all'}.kld"
-        return self._cache / name
+    def reference_file(
+        self,
+        reference: str,
+        engine: str,
+        build: str,
+        placement: Placement,
+        context: int,
+        chunks: int | None,
+    ) -> Path:
+        """Return where the logits of ``reference`` computed by ``engine`` are cached."""
+        where = hashlib.sha256(repr(placement).encode()).hexdigest()[:8]
+        label = _file_label(f"{reference}-{engine}-{build}-p{where}")
+        return self._cache / f"{label}-ctx{context}-chunks{chunks or 'all'}.kld"
 
     def compare(
         self,
@@ -71,8 +83,9 @@ class FidelityBenchmark:
         chunks: int | None = DEFAULT_CHUNKS,
     ) -> RunRecord:
         """Compare ``candidate`` with ``reference`` and publish the record."""
-        base = self.reference_file(reference[0], context, chunks)
-        if not base.is_file():
+        build = engine.identify().tag
+        base = self.reference_file(reference[0], engine.name, build, placement, context, chunks)
+        if build == UNKNOWN or not base.is_file():
             self._cache.mkdir(parents=True, exist_ok=True)
             result = engine.perplexity(
                 reference[1],

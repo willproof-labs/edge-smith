@@ -165,13 +165,17 @@ La quantification rend un modèle plus petit et plus rapide, et un peu différen
 - **même token en tête** : la fréquence à laquelle les deux modèles choisiraient le même
   token suivant.
 
-Les logits de référence sont calculés une fois et mis en cache dans `datasets/kld/`. Ils sont
-volumineux (environ la taille du vocabulaire fois 2 octets par token évalué) : la valeur par
-défaut de 20 blocs de 512 tokens les limite à environ 3 Go pour un vocabulaire de 262 000
-tokens. Augmentez `--chunks` pour des marges d'erreur plus serrées.
+Les logits de référence sont calculés une fois par moteur, build et placement, et mis en
+cache dans `datasets/kld/` : un enregistrement compare toujours un candidat et une référence
+calculés de la même façon. Ils sont volumineux (environ la taille du vocabulaire fois
+2 octets par token évalué) : la valeur par défaut de 20 blocs de 512 tokens les limite à
+environ 3 Go pour un vocabulaire de 262 000 tokens. Augmentez `--chunks` pour des marges
+d'erreur plus serrées. Les fichiers mis en cache avant qu'edge-smith ne tienne compte du
+moteur (#58) ne sont jamais réutilisés : supprimez-les de `datasets/kld/` pour libérer la
+place.
 
-La fidélité ne dépend pas du périphérique : mesurez-la une fois, sur la machine la plus
-pratique.
+La fidélité dépend peu du périphérique, mais les moteurs ne calculent pas exactement les
+mêmes nombres : comparez des enregistrements de fidélité d'un même moteur.
 
 ## 9. Balayages de placement
 
