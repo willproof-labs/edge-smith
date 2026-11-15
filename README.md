@@ -47,7 +47,7 @@ vision) are meant to plug in as new engines.
 - **Privacy**: random machine alias, redaction, private inventory, commit guard; results
   stay on the machine until you archive them separately.
 - **Automation**: GitHub Actions CI/CD, Ansible provisioning and result collection, a
-  versioned GitHub project backlog.
+  GitHub project board whose issues are the backlog.
 
 ## Quick start
 

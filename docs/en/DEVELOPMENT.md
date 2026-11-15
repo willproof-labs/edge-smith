@@ -179,20 +179,19 @@ repository variable `EDGE_SMITH_SELF_HOSTED` to `true`.
 
 ## GitHub project
 
-The seed of the backlog (milestones per phase, issues) is versioned in
-`.github/project/backlog.toml`, and the labels specific to edge-smith in
-`.github/labels.toml`. The organization's tools create them on GitHub, from a clone of
-`willproof-labs/.github`; they print the plan and change nothing until `--apply`:
+The backlog is the issues of the `edge-smith` board. The board was created from a
+seed with the organization's `tools.bootstrap_project`, then the seed was deleted (#53), as
+the organization's rule asks: there is one source of truth.
+
+The labels specific to edge-smith stay versioned in `.github/labels.toml`. The
+organization's tool applies them, from a clone of `willproof-labs/.github`; it prints the
+plan and changes nothing until `--apply`:
 
 ```bash
-gh auth refresh -s project
 python -m tools.setup_repository --repo willproof-labs/edge-smith --product --labels ../edge-smith/.github/labels.toml --apply
-python -m tools.bootstrap_project --repo willproof-labs/edge-smith --title edge-smith --backlog ../edge-smith/.github/project/backlog.toml --apply
 ```
 
-Once the board exists, delete the seed in a commit that references the bootstrap issue:
-from then on, issues are the backlog. Issue forms and the pull request checklist come from
-the organization.
+Issue forms and the pull request checklist come from the organization.
 
 ## Going public
 

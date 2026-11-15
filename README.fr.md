@@ -51,7 +51,7 @@ Les modèles de langage sont mesurés aujourd'hui avec llama.cpp ; d'autres fami
   commit ; les résultats restent sur la machine jusqu'à ce que vous les archiviez à
   part.
 - **Automatisation** : CI/CD GitHub Actions, déploiement et collecte des résultats avec
-  Ansible, backlog de projet GitHub versionné.
+  Ansible, un tableau de projet GitHub dont les issues sont le backlog.
 
 ## Démarrage rapide
 
