@@ -256,3 +256,14 @@ def test_pareto_front_keeps_only_non_dominated_points() -> None:
     front = pareto_front(points, maximize=("speed",), minimize=("kld",))
 
     assert [point["name"] for point in front] == ["q4", "q5", "q8"]
+
+
+def test_vulkan_sweep_follows_the_device_numbers_measured_on_the_lab_laptop() -> None:
+    """#7: Vulkan numbers the integrated GPU first, so Vulkan1 is the discrete GPU."""
+    sweep_file = Path(__file__).parents[1] / "config" / "sweeps" / "vulkan-gpu-igpu-cpu.toml"
+    placements = dict(load_sweep(sweep_file).expanded_placements())
+
+    assert placements["dgpu"].devices == ("Vulkan1",)
+    assert placements["igpu"].devices == ("Vulkan0",)
+    assert placements["split[tensor_split=3/1]"].devices == ("Vulkan1", "Vulkan0")
+    assert placements["ffn-on-cpu"].devices == ("Vulkan1",)
