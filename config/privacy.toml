@@ -1,4 +1,5 @@
-# What may be published in results/ (versioned). Everything else stays in private/.
+# What may be written to results/ (kept out of git, archived on demand). Everything else
+# stays in private/.
 # See docs/en/SECURITY.md, section "Privacy" (docs/fr/SECURITY.md, "Confidentialité").
 
 # "class": CPU/GPU models, VRAM, RAM size and speed (useful to compare machines).

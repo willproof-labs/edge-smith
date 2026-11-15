@@ -177,7 +177,7 @@ Les formulaires d'issues, la checklist des pull requests, les règles de commit 
 recherche de secrets viennent du dépôt `willproof-labs/.github` : chaque produit suit la
 même façon de travailler. Ses workflows réutilisables sont la seule exception à D11 : ils
 appartiennent à l'organisation et n'utilisent eux-mêmes que des actions officielles. Ils sont
-appelés par le SHA de commit d'un tag de version de ce dépôt (`v1.0.0`), jamais par une
+appelés par le SHA de commit d'un tag de version de ce dépôt, jamais par une
 branche, pour que Dependabot propose chaque nouvelle version. Le
 vérificateur de commits est le seul fichier copié, car le hook git local doit fonctionner
 hors ligne.

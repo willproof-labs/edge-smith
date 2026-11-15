@@ -21,7 +21,7 @@ class ResultStore:
     """Append and read published run records.
 
     Args:
-        results_dir: The versioned ``results/`` directory.
+        results_dir: The local ``results/`` directory, which git ignores.
         redactor: Applied to every record before it is written.
     """
 
