@@ -6,6 +6,7 @@ organization (willproof-labs/.github); this repository only keeps what is its ow
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -65,8 +66,33 @@ def test_the_docs_clone_the_organization_repository() -> None:
     """#26: once public, readers clone willproof-labs/edge-smith, not a placeholder."""
     for name in DOCS_WITH_CLONE:
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert "YOUR-ACCOUNT" not in text, name
         assert "git clone https://github.com/willproof-labs/edge-smith.git" in text, name
+        assert "poetry lock\n" not in text, f"{name}: poetry.lock is versioned"
+
+
+def test_no_placeholder_account_is_left_in_the_repository() -> None:
+    """#26, review finding 7: the Ansible defaults kept YOUR-ACCOUNT too."""
+    skipped = {".git", ".venv", "engines", "models", "datasets", "results", "private"}
+    offenders = [
+        path.relative_to(ROOT).as_posix()
+        for path in ROOT.rglob("*")
+        if path.suffix in {".md", ".yml", ".yaml", ".toml", ".py"}
+        and not skipped & set(path.relative_to(ROOT).parts)
+        and path.name != "test_github_project.py"
+        and "YOUR-ACCOUNT" in path.read_text(encoding="utf-8")
+    ]
+    assert offenders == []
+
+
+def test_the_security_guide_lists_every_audit_check() -> None:
+    """#26, review finding 10: "pinned versions" was missing from the table."""
+    source = (ROOT / "src" / "edge_smith" / "security" / "audit.py").read_text(encoding="utf-8")
+    checks = set(re.findall(r'name = "([^"]+)"', source))
+    for language in ("en", "fr"):
+        table = (ROOT / "docs" / language / "SECURITY.md").read_text(encoding="utf-8")
+        rows = {line.split("|")[1].strip() for line in table.splitlines() if line.startswith("| ")}
+        listed = {re.sub(r" \(`--deep`\)$", "", row) for row in rows}
+        assert checks <= listed, (language, sorted(checks - listed))
 
 
 def test_both_readmes_show_their_badges() -> None:

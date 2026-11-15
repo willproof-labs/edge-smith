@@ -110,20 +110,20 @@ def test_windows_restrict_to_owner_removes_inherited_permissions(tmp_path: Path)
 def test_linux_hardware_probe_reads_proc_and_sysfs(tmp_path: Path) -> None:
     write_file(
         tmp_path / "proc" / "cpuinfo",
-        "processor\t: 0\nmodel name\t: AMD Ryzen 7 7840U\nprocessor\t: 1\n"
-        "model name\t: AMD Ryzen 7 7840U\n",
+        "processor\t: 0\nmodel name\t: Example CPU 8-Core\nprocessor\t: 1\n"
+        "model name\t: Example CPU 8-Core\n",
     )
     write_file(tmp_path / "proc" / "meminfo", "MemTotal:       32617320 kB\n")
-    write_file(tmp_path / "sys" / "class" / "dmi" / "id" / "sys_vendor", "LENOVO\n")
-    write_file(tmp_path / "sys" / "class" / "dmi" / "id" / "product_name", "21K5\n")
+    write_file(tmp_path / "sys" / "class" / "dmi" / "id" / "sys_vendor", "ACME\n")
+    write_file(tmp_path / "sys" / "class" / "dmi" / "id" / "product_name", "ZZ01\n")
     write_file(tmp_path / "sys" / "class" / "power_supply" / "AC" / "online", "1\n")
 
     facts = LinuxPlatform(FakeRunner(), fs_root=tmp_path).probe_hardware()
 
-    assert facts.cpu_name == "AMD Ryzen 7 7840U"
+    assert facts.cpu_name == "Example CPU 8-Core"
     assert facts.cpu_threads == 2
     assert facts.ram_total_gb == pytest.approx(31.1, abs=0.1)
-    assert facts.machine_model == "LENOVO 21K5"
+    assert facts.machine_model == "ACME ZZ01"
     assert facts.on_ac_power is True
 
 
