@@ -70,7 +70,6 @@ compromising my security, my privacy or my credibility.
 ```powershell
 git clone https://github.com/willproof-labs/edge-smith.git
 cd edge-smith
-poetry lock
 poetry install
 poetry run edge-smith init
 poetry run edge-smith quickstart

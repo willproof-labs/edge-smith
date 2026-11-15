@@ -76,7 +76,6 @@ trois bouts de ficelle, sans compromettre ma sécurité, ma vie privée et ma cr
 ```powershell
 git clone https://github.com/willproof-labs/edge-smith.git
 cd edge-smith
-poetry lock
 poetry install
 poetry run edge-smith init
 poetry run edge-smith quickstart
