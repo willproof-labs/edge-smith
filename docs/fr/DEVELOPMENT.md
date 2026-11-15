@@ -25,7 +25,9 @@ l'organisation :
 - les pull requests sont fusionnées par rebase uniquement, pour que l'historique « test
   d'abord » reste visible ;
 - les assistants IA sont déclarés : ce projet est développé avec Claude (Anthropic), et
-  les commits qu'il a co-écrits portent une ligne `Co-Authored-By`.
+  les commits qu'il a co-écrits portent une ligne `Co-Authored-By`. Les commits plus
+  anciens portent aussi un lien `Claude-Session` vers la conversation qui les a écrits :
+  ces conversations restent privées, et les nouveaux commits n'ajoutent plus ce lien.
 
 `scripts/commit_conventions.py` est une copie du vérificateur de l'organisation, utilisée
 par le hook commit-msg ; la CI vérifie les mêmes règles sur chaque pull request.
@@ -188,6 +190,11 @@ auto-hébergé portant l'étiquette `edge-smith`. Il est refusé sur les dépôt
 n'importe qui pourrait alors exécuter du code sur votre machine via une pull request, et il
 reste éteint tant que la variable de dépôt `EDGE_SMITH_SELF_HOSTED` ne vaut pas `true`.
 
+Cette garde ne protège que ce workflow. Une pull request peut modifier n'importe quel
+workflow, et l'événement `pull_request` exécute la version de la pull request : un fork
+pourrait donc envoyer un job à un runner enregistré. Avant qu'un dépôt devienne public,
+désenregistrez ses runners auto-hébergés et supprimez la variable.
+
 ## Projet GitHub
 
 Le backlog, ce sont les issues du tableau `edge-smith`. Le tableau a été créé à partir d'une graine avec l'outil `tools.bootstrap_project` de
@@ -220,11 +227,24 @@ Avant
   obligatoires, ni force push ni suppression
 - [ ] badges affichés, documentation qui clone le dépôt de l'organisation, plus de graine de
   backlog
+- [ ] aucun runner auto-hébergé n'est enregistré (Settings → Actions → Runners) et la
+  variable `EDGE_SMITH_SELF_HOSTED` est supprimée
+- [ ] les exécutions de workflows dont les journaux ou les artefacts ne doivent pas devenir
+  publics sont supprimées : d'abord les benchmarks et leurs artefacts, puis un survol des
+  autres journaux
+- [ ] les issues, les pull requests et leurs commentaires sont relus : ils deviennent
+  publics avec le dépôt (le tableau garde sa propre visibilité)
+- [ ] les liens `Claude-Session` des anciens commits mènent à des conversations privées, qui
+  le restent
 - [ ] une relecture indépendante : une session d'assistant neuve, qui n'a pas vu le travail,
-  audite un bundle de toutes les branches et de tous les tags (`git bundle create … --all`)
-  selon cette liste, ne modifie rien et rend ses constats sur l'issue
+  audite un bundle de toutes les branches, de tous les tags et de toutes les pull requests
+  (`git fetch origin "+refs/pull/*/head:refs/remotes/pr/*"`, puis
+  `git bundle create … --all`) selon cette liste, ne modifie rien et rend ses constats sur
+  l'issue
 
 Au passage
+- [ ] les workflows des pull requests venant de forks exigent une approbation pour tous les
+  contributeurs extérieurs (Settings → Actions → General)
 - [ ] signalement privé des vulnérabilités activé, comme le promet `SECURITY.md`
 - [ ] analyse de code (CodeQL, configuration par défaut) et détection de secrets avec
   protection au push activées

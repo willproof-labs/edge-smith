@@ -17,6 +17,6 @@ all:
           ansible_connection: ssh
           ansible_shell_type: powershell
           ansible_password: "{{ vault_windows_password }}"
-    evaluators: # machines that also run the containerised quality evaluators (phase 3)
+    evaluators: # machines that also run the containerised quality evaluators (phase 4)
       hosts:
         lab-linux:

@@ -171,7 +171,7 @@ Issue forms, the pull request checklist, commit rules and the secret scan come f
 `willproof-labs/.github` repository, so every product follows the same way of working.
 Its reusable workflows are the only exception to D11: they belong to the organization and
 use only first-party actions themselves. They are called by the commit SHA of a version tag
-of that repository (`v1.0.0`), never by branch, so that Dependabot proposes each new version. The commit checker is the one file copied, because
+of that repository, never by branch, so that Dependabot proposes each new version. The commit checker is the one file copied, because
 the local git hook must work offline.
 
 ### D15. Local programs speak one JSON line per input

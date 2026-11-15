@@ -22,7 +22,9 @@ edge-smith follows the rules of WillProof Labs, described in the organization's
 - commits follow Conventional Commits and reference their issue (`Refs #12`);
 - pull requests are merged with rebase only, so the test-first history stays visible;
 - AI assistants are declared: this project is developed with Claude (Anthropic), and
-  the commits it co-wrote carry a `Co-Authored-By` trailer.
+  the commits it co-wrote carry a `Co-Authored-By` trailer. Older commits also carry a
+  `Claude-Session` link to the conversation that wrote them: those conversations stay
+  private, and new commits no longer add the link.
 
 `scripts/commit_conventions.py` is a copy of the organization's checker, used by the
 commit-msg hook; the CI checks the same rules on every pull request.
@@ -177,6 +179,11 @@ runner labelled `edge-smith`. It is refused on public repositories, because anyo
 run code on your machine through a pull request, and it stays off until you set the
 repository variable `EDGE_SMITH_SELF_HOSTED` to `true`.
 
+That guard protects this workflow only. A pull request can change any workflow, and the
+`pull_request` event runs the pull request's own version, so a fork could send a job to a
+registered runner. Before a repository goes public, unregister its self-hosted runners and
+delete the variable.
+
 ## GitHub project
 
 The backlog is the issues of the `edge-smith` board. The board was created from a
@@ -208,11 +215,23 @@ Before
 - [ ] `main` is protected by a ruleset: pull requests only (rebase), required checks, no
   force push, no deletion
 - [ ] badges shown, documentation clones the organization's repository, no backlog seed left
+- [ ] no self-hosted runner is registered (Settings → Actions → Runners) and the
+  `EDGE_SMITH_SELF_HOSTED` variable is deleted
+- [ ] workflow runs whose logs or artifacts must not become public are deleted: the
+  benchmark runs and their artifacts first, then a skim of the other logs
+- [ ] issues, pull requests and their comments are read again: they become public with the
+  repository (the board keeps its own visibility)
+- [ ] the `Claude-Session` links of older commits lead to private conversations, which stay
+  private
 - [ ] an independent review: a fresh assistant session that has not seen the work audits a
-  bundle of every branch and tag (`git bundle create … --all`) against this list, changes
-  nothing and reports its findings on the issue
+  bundle of every branch, tag and pull request
+  (`git fetch origin "+refs/pull/*/head:refs/remotes/pr/*"`, then
+  `git bundle create … --all`) against this list, changes nothing and reports its findings
+  on the issue
 
 At the switch
+- [ ] workflows from fork pull requests need approval for all outside contributors
+  (Settings → Actions → General)
 - [ ] private vulnerability reporting enabled, as `SECURITY.md` promises
 - [ ] code scanning (CodeQL default setup) and secret scanning with push protection enabled
 - [ ] the organization's home page lists the repository, in both languages
