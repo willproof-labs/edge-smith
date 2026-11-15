@@ -2,8 +2,8 @@
 
 # Where the repository comes from, and which version to deploy. A tag or commit keeps
 # every machine on exactly the same code (reproducibility); "main" follows the branch.
-edge_smith_repo_url: "https://github.com/YOUR-ACCOUNT/edge-smith.git"
-edge_smith_version: "main"
+edge_smith_repo_url: "https://github.com/willproof-labs/edge-smith.git"
+edge_smith_version: "v0.1.0"
 
 # Installation directory, relative to the home directory of ansible_user.
 edge_smith_dir_name: "edge-smith"

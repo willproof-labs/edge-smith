@@ -13,20 +13,18 @@ téléchargements de llama.cpp et des modèles, tous deux vérifiés.
 - Python 3.11 à 3.13 (3.12 recommandé), [Poetry](https://python-poetry.org/) 2.x et git.
 - Des pilotes graphiques à jour. NVIDIA : le pilote suffit, llama.cpp fournit son runtime
   CUDA. Intel et AMD : le pilote graphique du constructeur (il fournit Vulkan).
-- Environ 30 Go d'espace disque libre pour commencer, 80 Go pour être à l'aise (section 14).
+- Environ 30 Go d'espace disque libre pour commencer, 80 Go pour être à l'aise (section 15).
 
 ## 2. Installation
 
 ```powershell
 git clone https://github.com/willproof-labs/edge-smith.git
 cd edge-smith
-poetry lock
 poetry install
 poetry run edge-smith --version
 ```
 
-`poetry lock` ne sert qu'une fois, pour créer `poetry.lock` ; committez ce fichier pour que
-chaque machine et la CI installent exactement les mêmes versions.
+`poetry.lock` est versionné : chaque machine et la CI installent exactement les mêmes versions.
 
 ## 3. Première configuration
 
