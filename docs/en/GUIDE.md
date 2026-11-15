@@ -69,7 +69,10 @@ poetry run edge-smith engines devices vulkan
 checks each archive against the SHA-256 digest published by GitHub, and installs it only if
 everything matches. `engines devices` prints the names llama.cpp gives to your devices
 (`CUDA0`, `Vulkan0`, `Vulkan1`...): you will use them to place models. The numbering
-depends on the machine: the discrete GPU is not always number 0.
+depends on the machine: the discrete GPU is not always number 0. On a laptop with an Intel
+integrated GPU and an NVIDIA GPU, Vulkan may list the integrated GPU first (`Vulkan0`) and
+the NVIDIA GPU second (`Vulkan1`), while CUDA calls the NVIDIA GPU `CUDA0`: check before
+placing, and confirm with a short speed run on each device.
 
 The `tag` of `engines.toml` pins one llama.cpp build (for example `b11960`), so every
 measurement of a series uses the same engines. Change it on purpose, then run

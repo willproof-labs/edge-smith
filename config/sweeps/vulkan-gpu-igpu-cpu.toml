@@ -1,7 +1,9 @@
 # Discrete GPU x integrated GPU x CPU with the Vulkan build, which sees both GPUs.
 #
 # Device names depend on the machine: run "edge-smith engines devices vulkan" first and adapt
-# Vulkan0 / Vulkan1 below (the discrete GPU is not always number 0).
+# Vulkan0 / Vulkan1 below (the discrete GPU is not always number 0). The numbers below are
+# those of the lab laptop (#7): Vulkan lists the Intel iGPU first, so Vulkan0 is the iGPU
+# and Vulkan1 the NVIDIA GPU; SYCL0 is the iGPU and CUDA0 the NVIDIA GPU.
 # Any option given as a list of values is swept: one run per value.
 
 name = "vulkan-gpu-igpu-cpu"
@@ -16,11 +18,11 @@ reps = 3
 
 [[placements]]
 label = "dgpu"
-devices = ["Vulkan0"]
+devices = ["Vulkan1"]
 
 [[placements]]
 label = "igpu"
-devices = ["Vulkan1"]
+devices = ["Vulkan0"]
 
 [[placements]]
 label = "cpu"
@@ -31,12 +33,12 @@ threads = [4, 8, 10]
 # Layers split between the two GPUs, in proportion to tensor_split.
 [[placements]]
 label = "split"
-devices = ["Vulkan0", "Vulkan1"]
+devices = ["Vulkan1", "Vulkan0"]
 tensor_split = [[3, 1], [2, 1], [1, 1]]
 
 # Feed-forward weights kept in system RAM, attention on the discrete GPU: the usual way to
 # run a model larger than the VRAM.
 [[placements]]
 label = "ffn-on-cpu"
-devices = ["Vulkan0"]
+devices = ["Vulkan1"]
 override_tensor = ['ffn_.*=CPU']

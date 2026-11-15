@@ -70,7 +70,11 @@ poetry run edge-smith engines devices vulkan
 système, vérifie chaque archive avec l'empreinte SHA-256 publiée par GitHub et ne l'installe
 que si tout correspond. `engines devices` affiche les noms que llama.cpp donne à vos
 périphériques (`CUDA0`, `Vulkan0`, `Vulkan1`...) : ils servent à placer les modèles. La
-numérotation dépend de la machine : le GPU dédié n'est pas toujours le numéro 0.
+numérotation dépend de la machine : le GPU dédié n'est pas toujours le numéro 0. Sur un
+portable avec un GPU intégré Intel et un GPU NVIDIA, Vulkan peut lister le GPU intégré en
+premier (`Vulkan0`) et le GPU NVIDIA en second (`Vulkan1`), alors que CUDA appelle le GPU
+NVIDIA `CUDA0` : vérifiez avant de placer, et confirmez par une courte mesure de vitesse sur
+chaque périphérique.
 
 Le `tag` de `engines.toml` fige une build de llama.cpp (par exemple `b11960`) : toutes les
 mesures d'une série utilisent les mêmes moteurs. Changez-le volontairement, puis lancez
