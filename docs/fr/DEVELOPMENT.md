@@ -223,8 +223,6 @@ Avant
 - [ ] la licence de chaque dépendance est compatible avec celle du projet : Insights →
   Dependency graph → Export SBOM
 - [ ] un fichier `LICENSE` correspond à la licence déclarée dans `pyproject.toml`
-- [ ] `main` est protégé par un ruleset : pull requests seulement (rebase), vérifications
-  obligatoires, ni force push ni suppression
 - [ ] badges affichés, documentation qui clone le dépôt de l'organisation, plus de graine de
   backlog
 - [ ] aucun runner auto-hébergé n'est enregistré (Settings → Actions → Runners) et la
@@ -243,6 +241,9 @@ Avant
   l'issue
 
 Au passage
+- [ ] juste après, `main` est protégé par un ruleset : pull requests seulement (rebase),
+  vérifications obligatoires, ni force push ni suppression (l'offre gratuite de GitHub n'a
+  pas de rulesets pour les dépôts privés)
 - [ ] les workflows des pull requests venant de forks exigent une approbation pour tous les
   contributeurs extérieurs (Settings → Actions → General)
 - [ ] signalement privé des vulnérabilités activé, comme le promet `SECURITY.md`

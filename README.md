@@ -67,6 +67,9 @@ compromising my security, my privacy or my credibility.
 
 ## Quick start
 
+You need Python 3.11 to 3.13, [Poetry](https://python-poetry.org/) 2 and git, on Windows,
+Linux or macOS ([Guide, section 1](docs/en/GUIDE.md#1-what-you-need)).
+
 ```powershell
 git clone https://github.com/willproof-labs/edge-smith.git
 cd edge-smith
@@ -90,8 +93,11 @@ poetry run edge-smith quickstart
 
 ## Status and roadmap
 
-**v0.1.0**, the first public release ([#15](https://github.com/willproof-labs/edge-smith/issues/15)): the native core, measured on a
-real laptop with a CPU, an NVIDIA GPU and an Intel integrated GPU.
+**v0.1.0**, the first public release, [published](https://github.com/willproof-labs/edge-smith/releases/tag/v0.1.0) on 22 December 2026
+([#15](https://github.com/willproof-labs/edge-smith/issues/15)): the native core, measured on a real laptop with a CPU,
+an NVIDIA GPU and an Intel integrated GPU. Each file of the release carries a signed build
+provenance attestation: `gh attestation verify <file> --repo willproof-labs/edge-smith`
+checks that this repository's release workflow built it.
 
 - Verified llama.cpp engines and fingerprinted models, pinned to exact versions.
 - Speed and peak memory (system-wide, and per process where the driver reports it),
