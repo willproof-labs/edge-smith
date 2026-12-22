@@ -20,11 +20,11 @@ dev = [
     "pytest>=9,<10",
     "pytest-cov>=6,<8",
     "ruff>=0.16,<0.17",
-    "mypy>=2,<3",
-    "types-psutil>=7",
+    "mypy>=2.5.0,<3",
+    "types-psutil>=7.2.2.20261217",
     "pip-audit>=2.7,<3",
-    "pyyaml>=6,<7",               # used by tests that validate CI and Ansible YAML files
-    "types-PyYAML>=6",
+    "pyyaml>=6.0.5,<7",               # used by tests that validate CI and Ansible YAML files
+    "types-PyYAML>=6.0.12.20261220",
 ]
 
 [build-system]
