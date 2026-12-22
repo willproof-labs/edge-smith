@@ -212,8 +212,6 @@ Before
 - [ ] every dependency's licence is compatible with the project's: Insights → Dependency
   graph → Export SBOM
 - [ ] a `LICENSE` file matches the licence declared in `pyproject.toml`
-- [ ] `main` is protected by a ruleset: pull requests only (rebase), required checks, no
-  force push, no deletion
 - [ ] badges shown, documentation clones the organization's repository, no backlog seed left
 - [ ] no self-hosted runner is registered (Settings → Actions → Runners) and the
   `EDGE_SMITH_SELF_HOSTED` variable is deleted
@@ -230,6 +228,9 @@ Before
   on the issue
 
 At the switch
+- [ ] right after it, `main` is protected by a ruleset: pull requests only (rebase),
+  required checks, no force push, no deletion (GitHub Free has no rulesets for private
+  repositories)
 - [ ] workflows from fork pull requests need approval for all outside contributors
   (Settings → Actions → General)
 - [ ] private vulnerability reporting enabled, as `SECURITY.md` promises
