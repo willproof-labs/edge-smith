@@ -342,6 +342,12 @@ fichiers versionnés. Voir [SECURITY.md](SECURITY.md) pour ce que protège chaqu
 - Répétez chaque mesure au moins trois fois (`-r 3`, 5 par défaut) et regardez l'écart-type
   dans le fichier de résultats.
 - Un portable ralentit quand il chauffe : laissez-le refroidir entre deux longs balayages.
+- N'alimentez rien par les ports USB du portable pendant une mesure, pas même un ventilateur
+  de refroidissement : sur certains portables, cette consommation déclenche un frein de
+  puissance matériel qui ramène le GPU à sa fréquence minimale pendant la génération (#54).
+  Alimentez un tel accessoire par une autre source. Sur les GPU NVIDIA,
+  `nvidia-smi --query-gpu=clocks.sm,power.draw,clocks_event_reasons.hw_power_brake_slowdown --format=csv -l 2`
+  montre le frein pendant une mesure.
 
 ## 14. Dépannage
 

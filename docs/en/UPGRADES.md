@@ -41,6 +41,11 @@ model and the installed memory modules. Two questions decide which scenarios are
   to keep dual channel; refuse ECC or RDIMM modules; test with MemTest86 on arrival.
 - **Verdict**: useful only to evaluate larger models. An external GPU or a dedicated machine
   unlocks more for the same budget.
+- **Measured** (November 2026, 16 to 64 GB of DDR4-3200, two identical modules, #54): with
+  the same models, speed did not change beyond the noise (Gemma 4 E2B on the NVIDIA GPU:
+  51.0 then 50.5 tokens/s in generation; E4B: 26.1 then 26.0), and fidelity was identical to
+  the last digit. The iGPU now sees 32 GB of shared memory. The larger models this opens are
+  still to be measured.
 
 ## The scenarios
 

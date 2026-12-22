@@ -328,6 +328,11 @@ The audit changes nothing; each line says what to fix. `--deep` also re-hashes e
 - Run each measurement at least three times (`-r 3`, the default is 5) and look at the
   standard deviation in the result file.
 - Laptops slow down when hot: let the machine cool between long sweeps.
+- Plug nothing into the laptop's USB ports for power during a measurement, not even a
+  cooling fan: on some laptops the extra draw triggers a hardware power brake that drops the
+  GPU to its lowest clock while it generates (#54). Power such an accessory from another
+  source. On NVIDIA GPUs, `nvidia-smi --query-gpu=clocks.sm,power.draw,clocks_event_reasons.hw_power_brake_slowdown --format=csv -l 2`
+  shows the brake during a run.
 
 ## 14. Troubleshooting
 

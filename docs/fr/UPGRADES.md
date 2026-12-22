@@ -45,6 +45,11 @@ machine et les barrettes installées. Deux questions décident des scénarios ac
   MemTest86 dès réception.
 - **Verdict** : utile seulement pour évaluer des modèles plus gros. Un GPU externe ou une
   machine dédiée débloquent davantage pour le même budget.
+- **Mesuré** (novembre 2026, de 16 à 64 Go de DDR4-3200, deux barrettes identiques, #54) :
+  avec les mêmes modèles, la vitesse n'a pas bougé au-delà du bruit (Gemma 4 E2B sur le GPU
+  NVIDIA : 51,0 puis 50,5 tokens/s en génération ; E4B : 26,1 puis 26,0), et la fidélité est
+  identique au chiffre près. Le GPU intégré voit désormais 32 Go de mémoire partagée. Les
+  modèles plus gros que cela ouvre restent à mesurer.
 
 ## Les scénarios
 
