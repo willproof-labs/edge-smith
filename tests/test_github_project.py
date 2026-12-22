@@ -100,3 +100,24 @@ def test_both_readmes_show_their_badges() -> None:
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "<!-- Badges" not in text, name
         assert "actions/workflows/ci.yml/badge.svg" in text, name
+
+
+def test_both_readmes_point_to_the_verifiable_release() -> None:
+    """A visitor finds the published release and how to check where it comes from."""
+    for name in ("README.md", "README.fr.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "https://github.com/willproof-labs/edge-smith/releases" in text, name
+        assert "gh attestation verify" in text, name
+        assert "Python 3.11" in text, name  # prerequisites before the quick start
+
+
+def test_the_ruleset_is_created_at_the_switch() -> None:
+    """GitHub Free has no rulesets for private repositories: it comes right after the switch."""
+    for language, before, switch in (
+        ("en", "Before", "At the switch"),
+        ("fr", "Avant", "Au passage"),
+    ):
+        text = (ROOT / "docs" / language / "DEVELOPMENT.md").read_text(encoding="utf-8")
+        checklist = text[text.index(f"\n{before}\n") :]
+        ruleset = checklist.index("by a ruleset" if language == "en" else "par un ruleset")
+        assert checklist.index(f"\n{switch}\n") < ruleset, language
