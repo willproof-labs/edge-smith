@@ -27,6 +27,7 @@ from edge_smith.models.downloader import Snapshot
 from edge_smith.paths import ProjectPaths
 from edge_smith.platforms.base import FirewallSupport, Platform
 from edge_smith.process import CommandResult
+from tests.conftest import write_file
 from tests.fakes import FakeRunner, ok
 
 KLD_OUTPUT = (
@@ -249,6 +250,27 @@ def test_models_verify_reports_a_modified_file(lab: tuple[EdgeSmith, Output, Win
 
     assert app.models_verify() == 1
     assert any(line.startswith("FAIL") and "Q8_0" in line for line in out)
+
+
+def test_models_verify_ignores_the_hub_cache(
+    lab: tuple[EdgeSmith, Output, WindowsLike],
+) -> None:
+    """Ten warnings about the hub's metadata hid the real one (#59).
+
+    Given downloaded models, the hub's cache and a stray file, when the models are
+    verified, then only the stray file is reported.
+    """
+    app, out, _ = lab
+    app.models_download(["gemma4-e2b"])
+    model_dir = app.paths.models_dir / "gemma4-e2b"
+    write_file(model_dir / ".cache" / "huggingface" / "CACHEDIR.TAG")
+    write_file(model_dir / "stray.gguf")
+    out.clear()
+
+    assert app.models_verify() == 0
+
+    assert [line.split()[0] for line in out] == ["OK", "OK", "WARN"]
+    assert "stray.gguf" in out[-1]
 
 
 def test_audit_after_set_up_has_no_failure(lab: tuple[EdgeSmith, Output, WindowsLike]) -> None:
