@@ -86,7 +86,16 @@ def test_hub_cache_is_not_unrecorded(project: ProjectPaths) -> None:
     model = write_file(project.models_dir / "m" / "m.gguf", b"weights")
     lock = make_lock(project)
     lock.record(model, source="ggml-org/m")
-    for name in (".gitignore", "CACHEDIR.TAG", "download/m.gguf.metadata", "trees/abc.json"):
+    for name in (
+        ".gitignore",
+        ".gitignore.lock",
+        "CACHEDIR.TAG",
+        "download/m.gguf.metadata",
+        "download/m.gguf.lock",
+        "download/hash.etag.incomplete",
+        "trees/abc.json",
+        "trees/abc.tmp",
+    ):
         write_file(project.models_dir / "m" / ".cache" / "huggingface" / name)
 
     assert lock.unrecorded_files() == []
@@ -101,3 +110,22 @@ def test_model_in_hub_cache_is_unrecorded(project: ProjectPaths) -> None:
     hidden = write_file(project.models_dir / "m" / ".cache" / "huggingface" / "m-Q4_K_M.gguf")
 
     assert make_lock(project).unrecorded_files() == [hidden]
+
+
+def test_refused_format_is_unrecorded(project: ProjectPaths) -> None:
+    """A file that is not a model is reported outside the hub's cache (#59)."""
+    refused = write_file(project.models_dir / "m" / "weights.bin")
+
+    assert make_lock(project).unrecorded_files() == [refused]
+
+
+def test_unknown_file_in_hub_cache_is_unrecorded(project: ProjectPaths) -> None:
+    """Only the files huggingface_hub writes are left out of its cache (#59).
+
+    Given files the hub never writes, when unrecorded files are listed,
+    then they are reported, even next to its own metadata.
+    """
+    cache = project.models_dir / "m" / ".cache" / "huggingface"
+    unknown = [write_file(cache / name) for name in ("download/evil.bin", "evil.json")]
+
+    assert make_lock(project).unrecorded_files() == unknown
