@@ -97,6 +97,10 @@ example `gemma4-e2b:Q4_K_M`. Only GGUF files from trusted publishers
 `config/models.lock.json` and checked before every benchmark. `datasets prepare` downloads
 WikiText-2, the text llama.cpp uses for its own perplexity figures.
 
+`models verify` computes every fingerprint again and prints one line per file: `OK` when it is
+unchanged, `FAIL` when it was modified or is missing, `WARN` when edge-smith did not download
+it. The metadata Hugging Face keeps in `.cache/huggingface/` is not reported.
+
 Each enabled model names its files exactly and pins a `revision`, the Hugging Face commit to
 download: a repository can replace its files under the same names. After a first download,
 the revision is in the lock file (`"source": "owner/repo@<revision>"`). To compare
