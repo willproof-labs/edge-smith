@@ -101,7 +101,8 @@ exemple `gemma4-e2b:Q4_K_M`. Seuls les fichiers GGUF d'éditeurs de confiance
 WikiText-2, le texte qu'utilise llama.cpp pour ses propres mesures de perplexité.
 
 `models verify` recalcule chaque empreinte et affiche une ligne par fichier : `OK` s'il est
-inchangé, `FAIL` s'il a été modifié ou s'il manque, `WARN` si edge-smith ne l'a pas téléchargé.
+inchangé, `FAIL` s'il a été modifié ou s'il manque, `WARN` s'il n'a pas d'empreinte dans
+`config/models.lock.json`, le plus souvent parce qu'edge-smith ne l'a pas téléchargé.
 Les métadonnées que Hugging Face garde dans `.cache/huggingface/` ne sont pas signalées.
 
 Chaque modèle activé nomme ses fichiers exactement et fige une `revision`, le commit Hugging
