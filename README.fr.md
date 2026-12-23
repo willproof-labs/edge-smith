@@ -74,7 +74,9 @@ trois bouts de ficelle, sans compromettre ma sécurité, ma vie privée et ma cr
 ## Démarrage rapide
 
 Il faut Python 3.11 à 3.13, [Poetry](https://python-poetry.org/) 2 et git, sous Windows,
-Linux ou macOS ([Guide, section 1](docs/fr/GUIDE.md#1-ce-quil-faut)).
+Linux ou macOS ([Guide, section 1](docs/fr/GUIDE.md#1-ce-quil-faut)). edge-smith n'est pas
+sur PyPI : installez-le depuis ce dépôt, ou depuis les fichiers d'une
+[release vérifiable](https://github.com/willproof-labs/edge-smith/releases).
 
 ```powershell
 git clone https://github.com/willproof-labs/edge-smith.git
@@ -115,16 +117,28 @@ vérifie qu'il a été construit par le workflow de release de ce dépôt.
 
 **v0.2.0** ([#51](https://github.com/willproof-labs/edge-smith/issues/51)) : choisir un modèle pour du travail de code en local.
 
+- D'abord, llama.cpp b13549 mesuré face à b11960, avant de changer la build épinglée
+  ([#76](https://github.com/willproof-labs/edge-smith/issues/76)).
 - Gemma 4 QAT et de petits modèles de code dans le catalogue ([#48](https://github.com/willproof-labs/edge-smith/issues/48)).
 - HumanEval+ dans un bac à sable isolé, sans réseau et sans repli sur l'hôte
   ([#19](https://github.com/willproof-labs/edge-smith/issues/19)).
 - La mémoire GPU par processus sous Windows, et la mémoire qu'un GPU intégré emprunte à la
   RAM ([#50](https://github.com/willproof-labs/edge-smith/issues/50)).
 
-**Ensuite**, phase par phase ([jalons](https://github.com/willproof-labs/edge-smith/milestones)) : suites d'évaluation par tâche avec un
-seuil de qualité et énergie par lot (phase 2), une vue MLflow (phase 3), des évaluateurs de
-qualité en conteneurs (phase 4), un assistant de code local et d'autres appareils : Mac,
-Android, iPhone (phase 5).
+**v0.3.0** ([jalon](https://github.com/willproof-labs/edge-smith/milestone/7)) : qualité des tâches et campagnes répétables.
+
+- Suites d'évaluation par tâche avec un seuil de qualité, à commencer par l'analyse de
+  sentiment ([#28](https://github.com/willproof-labs/edge-smith/issues/28)).
+- Un spike limité dans le temps pour choisir comment conserver et relancer les campagnes de
+  test : MLflow ou un outil plus léger ([#77](https://github.com/willproof-labs/edge-smith/issues/77)).
+- Des mesures marquées comme exclues, avec leur raison, tenues à l'écart des conclusions
+  ([#78](https://github.com/willproof-labs/edge-smith/issues/78)).
+- L'énergie par lot ([#29](https://github.com/willproof-labs/edge-smith/issues/29)) et la fidélité sur un corpus français
+  ([#31](https://github.com/willproof-labs/edge-smith/issues/31)).
+
+**Plus tard** ([jalon](https://github.com/willproof-labs/edge-smith/milestone/8)) : d'autres évaluateurs de qualité en conteneurs, un
+assistant de code local et d'autres appareils : Mac, Android, iPhone. Chaque version a son
+propre [jalon](https://github.com/willproof-labs/edge-smith/milestones).
 
 ## Licence
 

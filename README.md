@@ -68,7 +68,9 @@ compromising my security, my privacy or my credibility.
 ## Quick start
 
 You need Python 3.11 to 3.13, [Poetry](https://python-poetry.org/) 2 and git, on Windows,
-Linux or macOS ([Guide, section 1](docs/en/GUIDE.md#1-what-you-need)).
+Linux or macOS ([Guide, section 1](docs/en/GUIDE.md#1-what-you-need)). edge-smith is not on
+PyPI: install it from this repository, or from the files of a
+[verifiable release](https://github.com/willproof-labs/edge-smith/releases).
 
 ```powershell
 git clone https://github.com/willproof-labs/edge-smith.git
@@ -108,16 +110,28 @@ checks that this repository's release workflow built it.
 
 **v0.2.0** ([#51](https://github.com/willproof-labs/edge-smith/issues/51)): choosing a model for local coding work.
 
+- First, llama.cpp b13549 measured against b11960, before the pinned build moves
+  ([#76](https://github.com/willproof-labs/edge-smith/issues/76)).
 - Gemma 4 QAT and small coding models in the catalog ([#48](https://github.com/willproof-labs/edge-smith/issues/48)).
 - HumanEval+ in an isolated sandbox, with no network and no fallback to the host
   ([#19](https://github.com/willproof-labs/edge-smith/issues/19)).
 - Per-process GPU memory on Windows, and the memory an integrated GPU borrows from the RAM
   ([#50](https://github.com/willproof-labs/edge-smith/issues/50)).
 
-**Then**, phase by phase ([milestones](https://github.com/willproof-labs/edge-smith/milestones)): task evaluation suites with a quality
-floor and energy per batch (phase 2), an MLflow view (phase 3), containerised quality
-evaluators (phase 4), a local coding assistant and other devices: Mac, Android, iPhone
-(phase 5).
+**v0.3.0** ([milestone](https://github.com/willproof-labs/edge-smith/milestone/7)): task quality and repeatable campaigns.
+
+- Task evaluation suites with a quality floor, starting with sentiment analysis
+  ([#28](https://github.com/willproof-labs/edge-smith/issues/28)).
+- A time-boxed spike to choose how test campaigns are kept and rerun: MLflow or a lighter
+  tool ([#77](https://github.com/willproof-labs/edge-smith/issues/77)).
+- Records marked as excluded, with their reason, kept out of the conclusions
+  ([#78](https://github.com/willproof-labs/edge-smith/issues/78)).
+- Energy per batch ([#29](https://github.com/willproof-labs/edge-smith/issues/29)) and fidelity on a French corpus
+  ([#31](https://github.com/willproof-labs/edge-smith/issues/31)).
+
+**Later** ([milestone](https://github.com/willproof-labs/edge-smith/milestone/8)): more quality evaluators in containers, a local
+coding assistant, and other devices: Mac, Android, iPhone. Each release has its own
+[milestone](https://github.com/willproof-labs/edge-smith/milestones).
 
 ## License
 
