@@ -75,3 +75,29 @@ def test_pickle_formats_are_refused(project: ProjectPaths) -> None:
 
     with pytest.raises(ForbiddenFormatError, match=r"\.bin"):
         make_lock(project).record(model, source="ggml-org/m")
+
+
+def test_hub_cache_is_not_unrecorded(project: ProjectPaths) -> None:
+    """huggingface_hub keeps its download metadata next to the models (#59).
+
+    Given a recorded model and the files the hub leaves in its cache,
+    when unrecorded files are listed, then there is none.
+    """
+    model = write_file(project.models_dir / "m" / "m.gguf", b"weights")
+    lock = make_lock(project)
+    lock.record(model, source="ggml-org/m")
+    for name in (".gitignore", "CACHEDIR.TAG", "download/m.gguf.metadata", "trees/abc.json"):
+        write_file(project.models_dir / "m" / ".cache" / "huggingface" / name)
+
+    assert lock.unrecorded_files() == []
+
+
+def test_model_in_hub_cache_is_unrecorded(project: ProjectPaths) -> None:
+    """The registry can load a GGUF file from the cache, so it must stay visible (#59).
+
+    Given a model file nobody recorded in the hub's cache, when unrecorded files are
+    listed, then it is reported: the security audit relies on this list.
+    """
+    hidden = write_file(project.models_dir / "m" / ".cache" / "huggingface" / "m-Q4_K_M.gguf")
+
+    assert make_lock(project).unrecorded_files() == [hidden]
