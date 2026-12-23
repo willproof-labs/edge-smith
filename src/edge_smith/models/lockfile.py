@@ -13,7 +13,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import date
-from pathlib import Path
+from pathlib import Path, PurePath
 
 from edge_smith.errors import ForbiddenFormatError, IntegrityError, UnlockedModelError
 from edge_smith.integrity import sha256_file
@@ -21,6 +21,16 @@ from edge_smith.integrity import sha256_file
 LOCK_FORMAT_VERSION = 1
 #: Where huggingface_hub keeps its download metadata, inside each model's directory.
 _HUB_CACHE = (".cache", "huggingface")
+#: The only files huggingface_hub writes there; ``trees/*.tmp`` is an interrupted write.
+_HUB_FILES = (
+    ".gitignore",
+    "CACHEDIR.TAG",
+    "*.metadata",
+    "*.lock",
+    "*.incomplete",
+    "trees/*.json",
+    "trees/*.tmp",
+)
 
 
 @dataclass(frozen=True)
@@ -122,10 +132,13 @@ class ModelLock:
         )
 
     def _is_hub_metadata(self, path: Path) -> bool:
-        """Return True in the hub's cache, except for a model file: the registry can load it."""
+        """Return True for a file huggingface_hub writes in its cache, and for no other."""
         inside_model = path.relative_to(self._models_dir).parts[1:]
-        in_cache = inside_model[: len(_HUB_CACHE)] == _HUB_CACHE
-        return in_cache and path.suffix.lower() not in self._allowed
+        depth = len(_HUB_CACHE)
+        if inside_model[:depth] != _HUB_CACHE:
+            return False
+        name = PurePath(*inside_model[depth:])
+        return any(name.match(pattern) for pattern in _HUB_FILES)
 
     def _compare(self, key: str, entry: LockEntry, digest: str) -> None:
         if digest != entry.sha256:
