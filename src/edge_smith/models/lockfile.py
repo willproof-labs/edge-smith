@@ -19,6 +19,8 @@ from edge_smith.errors import ForbiddenFormatError, IntegrityError, UnlockedMode
 from edge_smith.integrity import sha256_file
 
 LOCK_FORMAT_VERSION = 1
+#: Where huggingface_hub keeps its download metadata, inside each model's directory.
+_HUB_CACHE = (".cache", "huggingface")
 
 
 @dataclass(frozen=True)
@@ -107,9 +109,23 @@ class ModelLock:
         return entry
 
     def unrecorded_files(self) -> list[Path]:
-        """Return model files present on disk but absent from the lock file."""
+        """Return the files under the models directory that have no fingerprint.
+
+        The metadata of huggingface_hub is left out: it is not a model, and it hid the
+        real warnings (#59).
+        """
         files = (p for p in self._models_dir.rglob("*") if p.is_file())
-        return sorted(p for p in files if self._relative(p) not in self._entries)
+        return sorted(
+            p
+            for p in files
+            if self._relative(p) not in self._entries and not self._is_hub_metadata(p)
+        )
+
+    def _is_hub_metadata(self, path: Path) -> bool:
+        """Return True in the hub's cache, except for a model file: the registry can load it."""
+        inside_model = path.relative_to(self._models_dir).parts[1:]
+        in_cache = inside_model[: len(_HUB_CACHE)] == _HUB_CACHE
+        return in_cache and path.suffix.lower() not in self._allowed
 
     def _compare(self, key: str, entry: LockEntry, digest: str) -> None:
         if digest != entry.sha256:
