@@ -65,7 +65,7 @@ Principales métriques par type :
 | Type | Métriques |
 |---|---|
 | `speed` | `pp_tokens_per_s`, `tg_tokens_per_s`, `pp_stddev`, `tg_stddev`, `vram_peak_mb`, `vram_process_peak_mb`, `ram_peak_mb` |
-| `fidelity` | `ppl`, `kld`, `same_top_p` (avec `reference` et `chunks` dans `placement`) |
+| `fidelity` | `ppl`, `kld`, `same_top_p` (`placement` contient aussi `reference`, `dataset`, `context` et `chunks` ; les enregistrements antérieurs à #80 ne contiennent que ces quatre champs, sans les périphériques ni les couches) |
 | `program` | `n_inputs`, `first_response_s`, `latency_p50_ms`, `latency_p95_ms`, `throughput_per_s`, `total_s`, `peak_rss_mb` |
 
 `hardware/<alias>.json` contient l'`alias`, la famille d'`os` et, sauf si la politique de

@@ -63,7 +63,7 @@ Main metrics by kind:
 | Kind | Metrics |
 |---|---|
 | `speed` | `pp_tokens_per_s`, `tg_tokens_per_s`, `pp_stddev`, `tg_stddev`, `vram_peak_mb`, `vram_process_peak_mb`, `ram_peak_mb` |
-| `fidelity` | `ppl`, `kld`, `same_top_p` (with `reference` and `chunks` in `placement`) |
+| `fidelity` | `ppl`, `kld`, `same_top_p` (`placement` also holds `reference`, `dataset`, `context` and `chunks`; records made before #80 hold only these four, without the devices and layers) |
 | `program` | `n_inputs`, `first_response_s`, `latency_p50_ms`, `latency_p95_ms`, `throughput_per_s`, `total_s`, `peak_rss_mb` |
 
 `hardware/<alias>.json` holds the `alias`, the `os` family and, unless the privacy policy
