@@ -178,7 +178,10 @@ moteur (#58) ne sont jamais réutilisés : supprimez-les de `datasets/kld/` pour
 place.
 
 La fidélité dépend peu du périphérique, mais les moteurs ne calculent pas exactement les
-mêmes nombres : comparez des enregistrements de fidélité d'un même moteur.
+mêmes nombres : comparez des enregistrements de fidélité d'un même moteur, et mesurez la
+fidélité avec le moteur et les périphériques dont vous voulez juger la vitesse.
+`bench fidelity` accepte les mêmes options de placement que `bench speed`, et ses
+enregistrements les gardent.
 
 ## 9. Balayages de placement
 
@@ -274,11 +277,34 @@ poetry run edge-smith results archive
 
 Les résultats sont rangés dans `results/<type>/<alias>.jsonl`, une ligne par mesure et un
 fichier par machine. Ce dossier reste sur la machine : git l'ignore, vous pouvez donc mesurer
-aussi souvent que vous voulez. `edge-smith report` reconstruit `results/REPORT.md` : vitesse
-par machine, fidélité par quantification, programmes locaux, et le **compromis vitesse /
-fidélité**, où les lignes marquées ★ forment le front de Pareto (rien d'autre n'est à la fois
-plus rapide et plus proche de la référence). `results mine` liste les fichiers mesurés par
-cette machine ; le playbook Ansible `collect` s'en sert ([DEPLOYMENT.md](DEPLOYMENT.md)).
+aussi souvent que vous voulez. `edge-smith report` reconstruit `results/REPORT.md` : vitesse,
+fidélité, programmes locaux, et le **compromis vitesse / fidélité**, où les lignes marquées ★
+forment le front de Pareto de leur machine (rien d'autre n'est à la fois plus rapide et plus
+proche de la référence). `results mine` liste les fichiers mesurés par cette machine ; le
+playbook Ansible `collect` s'en sert ([DEPLOYMENT.md](DEPLOYMENT.md)).
+
+Le rapport montre la dernière mesure de chaque configuration, et les fichiers de résultats
+les gardent toutes. Il ne fusionne deux enregistrements que si tout ceci est identique :
+
+- **vitesse** : machine, modèle, moteur, version du moteur et placement complet
+  (périphériques, couches, toutes les autres options, label du balayage, tokens du prompt et
+  tokens générés) ;
+- **fidélité** : machine, modèle, référence, moteur, version du moteur, placement, jeu de
+  données, contexte et nombre de blocs ;
+- **programmes locaux** : machine, programme et fichier d'entrées.
+
+Les builds dont la version est `unknown` ne sont jamais fusionnés : ils peuvent différer.
+
+La colonne « placement » nomme les périphériques, puis les options sous leur nom llama.cpp :
+`Vulkan1, ngl 99`, ou `ts 3/1` pour `--tensor-split 3,1`. `default devices` signifie
+que la commande n'en nommait aucun : llama.cpp a choisi.
+
+Le compromis associe chaque vitesse à la fidélité mesurée sur la même machine, avec le même
+moteur, la même version du moteur et les mêmes périphériques. Une vitesse qui n'en a pas
+affiche `–` et reste hors du front de Pareto : mesurez sa fidélité pour l'y placer. Les
+enregistrements de fidélité antérieurs à #80 ne disent pas quels périphériques ont servi :
+leur placement affiche `–`, et ils sont associés par machine, moteur et version du moteur
+seulement.
 
 `edge-smith results archive` copie les résultats qui méritent d'être gardés vers
 l'**archive**, un dossier hors du projet, typiquement un clone d'un dépôt privé comme

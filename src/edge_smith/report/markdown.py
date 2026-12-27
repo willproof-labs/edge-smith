@@ -1,19 +1,24 @@
 """Markdown report of every published result (``results/REPORT.md``).
 
-The report is regenerated from the JSON Lines files, so it never holds data the result
-files do not. Speed is per machine; fidelity does not depend on the device that measured
-it, so a model's KL-divergence measured once on the lab machine is joined with the speed
-of that model on every machine to show the speed / fidelity trade-off.
+Why: the result files keep every measurement; a reader compares configurations, and needs
+the latest measurement of each one.
+Role: merges the records of one same configuration only (#80), then shows speed, fidelity,
+their trade-off and local programs. The report is regenerated from the JSON Lines files, so
+it never holds data they do not.
+Not here: the result files themselves (``results/store.py``) and the rule of the Pareto front
+(``benchmarks/pareto.py``).
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from edge_smith.benchmarks.pareto import pareto_front
+from edge_smith.engines.llama_cpp import UNKNOWN, Placement
 from edge_smith.results.record import RunRecord
 from edge_smith.results.store import ResultStore
 
@@ -23,7 +28,7 @@ def _format(value: Any) -> str:
         return "–"
     if isinstance(value, float):
         return f"{value:.1f}" if abs(value) >= 100 else f"{value:.4g}"
-    return str(value)
+    return str(value).replace("|", r"\|")  # a tensor rule may hold the column separator
 
 
 def _table(headers: Sequence[str], rows: Iterable[Sequence[Any]]) -> list[str]:
@@ -32,16 +37,99 @@ def _table(headers: Sequence[str], rows: Iterable[Sequence[Any]]) -> list[str]:
     return lines
 
 
+# ---------------------------------------------------------------------------
+# Which records describe the same configuration
+# ---------------------------------------------------------------------------
 def _latest(records: Iterable[RunRecord], key: Any) -> list[RunRecord]:
-    """Keep the most recent record for each key (records are in append order)."""
+    """Keep the most recent record for each key, in the order they were measured."""
     latest: dict[Any, RunRecord] = {}
     for record in records:
+        latest.pop(key(record), None)
         latest[key(record)] = record
     return list(latest.values())
 
 
-def _label(record: RunRecord) -> str:
-    return str(record.placement.get("label", "default"))
+def _frozen(value: Any) -> Hashable:
+    """Return a hashable copy of JSON data, in which 3 and 3.0 are equal."""
+    if isinstance(value, Mapping):
+        return frozenset((key, _frozen(item)) for key, item in value.items())
+    if isinstance(value, list | tuple):
+        return tuple(_frozen(item) for item in value)
+    return value  # type: ignore[no-any-return]
+
+
+def _build(record: RunRecord) -> tuple[Hashable, ...]:
+    """Return the machine, engine and build; an unknown build equals no other (#58)."""
+    version = record.engine_version
+    return (record.machine, record.engine, version, id(record) if version == UNKNOWN else None)
+
+
+def _configuration(record: RunRecord) -> tuple[Hashable, ...]:
+    """Return all that makes a measurement distinct from another one."""
+    return (record.model, *_build(record), _frozen(record.placement))
+
+
+# ---------------------------------------------------------------------------
+# Where a run was placed
+# ---------------------------------------------------------------------------
+def _placement(record: RunRecord) -> Placement | None:
+    """Return the placement, or None for a fidelity record made before it was kept (#80)."""
+    known = Placement.__dataclass_fields__
+    options = {key: value for key, value in record.placement.items() if key in known}
+    return Placement.from_dict(options) if "n_gpu_layers" in options else None
+
+
+def _describe_placement(record: RunRecord) -> str | None:
+    """Return the devices, then the options under their llama.cpp names (``ngl 99``)."""
+    placement = _placement(record)
+    if placement is None:
+        return None
+    # The report is made to be shared: it counts the RPC servers and hides their addresses.
+    arguments = replace(placement, devices=None, rpc=()).bench_args()
+    parts = ["/".join(placement.devices) if placement.devices else "default devices"]
+    parts += [
+        f"{flag.lstrip('-')} {value}"
+        for flag, value in zip(arguments[::2], arguments[1::2], strict=True)
+    ]
+    if placement.rpc:
+        parts.append(f"{len(placement.rpc)} RPC server(s)")
+    label = record.placement.get("label", "default")
+    return ("" if label == "default" else f"{label}: ") + ", ".join(parts)
+
+
+def _tokens(record: RunRecord) -> str:
+    """Return the prompt and generated tokens of a speed run, e.g. ``512 + 128``."""
+    return f"{record.placement.get('prompt', '?')} + {record.placement.get('generate', '?')}"
+
+
+# ---------------------------------------------------------------------------
+# Which fidelity goes with a speed
+# ---------------------------------------------------------------------------
+def _holds_for(fidelity: RunRecord, speed: RunRecord) -> bool:
+    """Tell whether both runs used the same machine, engine, build and devices.
+
+    A fidelity record that kept no placement is trusted for every device of its engine.
+    """
+    measured, wanted = _placement(fidelity), _placement(speed)
+    same_devices = measured is None or wanted is None or measured.devices == wanted.devices
+    return _build(fidelity) == _build(speed) and same_devices
+
+
+def _divergence(speed: RunRecord, fidelity: Iterable[RunRecord]) -> float | None:
+    """Return the KL-divergence to show next to a speed, or None when nothing matches.
+
+    The same placement is preferred, then the same devices, then the latest record.
+    """
+    matching = [record for record in fidelity if _holds_for(record, speed)]
+    own = [r for r in matching if r.model == speed.model and r.metrics.get("kld") is not None]
+    if own:
+        wanted = _placement(speed)
+        by_closeness = sorted(
+            own, key=lambda r: (_placement(r) == wanted, _placement(r) is not None)
+        )
+        return by_closeness[-1].metrics["kld"]
+    is_reference = any(r.placement.get("reference") == speed.model for r in matching)
+    return 0.0 if is_reference else None  # a reference is identical to itself
 
 
 class MarkdownReport:
@@ -59,14 +147,8 @@ class MarkdownReport:
 
     def render(self) -> str:
         """Return the complete report."""
-        speed = _latest(
-            self._store.records("speed"),
-            lambda r: (r.machine, r.model, r.engine, _label(r)),
-        )
-        fidelity = _latest(
-            self._store.records("fidelity"),
-            lambda r: (r.model, r.placement.get("reference")),
-        )
+        speed = _latest(self._store.records("speed"), _configuration)
+        fidelity = _latest(self._store.records("fidelity"), _configuration)
         programs = _latest(
             self._store.records("program"),
             lambda r: (r.machine, r.model, r.placement.get("inputs")),
@@ -108,13 +190,14 @@ class MarkdownReport:
     def _speed(records: list[RunRecord]) -> list[str]:
         if not records:
             return []
-        records.sort(key=lambda r: (r.machine, r.model, -(r.metrics.get("tg_tokens_per_s") or 0)))
         rows = [
             [
                 r.machine,
                 r.model,
                 r.engine,
-                _label(r),
+                r.engine_version,
+                _describe_placement(r),
+                _tokens(r),
                 r.metrics.get("pp_tokens_per_s"),
                 r.metrics.get("tg_tokens_per_s"),
                 r.metrics.get("vram_peak_mb"),
@@ -122,13 +205,18 @@ class MarkdownReport:
                 r.day,
                 "failed" if "failed:" in r.notes else "",
             ]
-            for r in records
+            for r in sorted(
+                records,
+                key=lambda r: (r.machine, r.model, -(r.metrics.get("tg_tokens_per_s") or 0)),
+            )
         ]
         headers = [
             "machine",
             "model",
             "engine",
+            "version",
             "placement",
+            "tokens",
             "prompt t/s",
             "generation t/s",
             "VRAM peak MB",
@@ -142,19 +230,40 @@ class MarkdownReport:
     def _fidelity(records: list[RunRecord]) -> list[str]:
         if not records:
             return []
-        records.sort(key=lambda r: (str(r.placement.get("reference")), r.metrics.get("kld") or 0))
         rows = [
             [
+                r.machine,
                 r.model,
                 r.placement.get("reference"),
+                r.engine,
+                r.engine_version,
+                _describe_placement(r),
                 r.metrics.get("ppl"),
                 r.metrics.get("kld"),
                 r.metrics.get("same_top_p"),
+                r.placement.get("context"),
                 r.placement.get("chunks"),
+                r.day,
             ]
-            for r in records
+            for r in sorted(
+                records,
+                key=lambda r: (str(r.placement.get("reference")), r.metrics.get("kld") or 0),
+            )
         ]
-        headers = ["model", "reference", "PPL", "mean KLD", "same top token %", "chunks"]
+        headers = [
+            "machine",
+            "model",
+            "reference",
+            "engine",
+            "version",
+            "placement",
+            "PPL",
+            "mean KLD",
+            "same top token %",
+            "context",
+            "chunks",
+            "day",
+        ]
         return [
             "## Fidelity",
             "",
@@ -211,49 +320,55 @@ class MarkdownReport:
 
     @staticmethod
     def _trade_off(speed: list[RunRecord], fidelity: list[RunRecord]) -> list[str]:
-        kld: dict[str, float] = {}
-        for record in fidelity:
-            reference = str(record.placement.get("reference"))
-            kld.setdefault(reference, 0.0)  # a reference is identical to itself
-            if record.metrics.get("kld") is not None:
-                kld[record.model] = float(record.metrics["kld"] or 0.0)
-        best: dict[tuple[str, str], dict[str, Any]] = {}
-        for record in speed:
-            tg = record.metrics.get("tg_tokens_per_s")
-            key = (record.machine, record.model)
-            if tg is None or record.model not in kld:
-                continue
-            if key not in best or tg > best[key]["tg"]:
-                best[key] = {
-                    "machine": record.machine,
-                    "model": record.model,
-                    "tg": tg,
-                    "kld": kld[record.model],
-                    "placement": _label(record),
-                }
-        if not best:
-            return []
-        lines = [
-            "## Speed / fidelity trade-off",
-            "",
-            "Best generation speed of each model on each machine, with its KL-divergence. "
-            "Rows marked ★ are on the Pareto front: nothing else is both faster and closer.",
-            "",
+        points: list[dict[str, Any]] = [
+            {
+                "record": record,
+                "tg": record.metrics["tg_tokens_per_s"],
+                "kld": _divergence(record, fidelity),
+            }
+            for record in speed
+            if record.metrics.get("tg_tokens_per_s") is not None
         ]
+        if all(point["kld"] is None for point in points):
+            return []
         rows = []
-        for machine in sorted({point["machine"] for point in best.values()}):
-            points = [point for point in best.values() if point["machine"] == machine]
-            front = {id(p) for p in pareto_front(points, maximize=("tg",), minimize=("kld",))}
-            for point in sorted(points, key=lambda p: -p["tg"]):
+        for machine in sorted({point["record"].machine for point in points}):
+            mine = [point for point in points if point["record"].machine == machine]
+            front = {id(p) for p in pareto_front(mine, maximize=("tg",), minimize=("kld",))}
+            for point in sorted(mine, key=lambda p: -p["tg"]):
+                record = point["record"]
                 rows.append(
                     [
                         machine,
-                        point["model"],
+                        record.model,
+                        record.engine,
+                        record.engine_version,
+                        _describe_placement(record),
+                        _tokens(record),
                         point["tg"],
                         point["kld"],
-                        point["placement"],
                         "★" if id(point) in front else "",
                     ]
                 )
-        headers = ["machine", "model", "generation t/s", "mean KLD", "placement", "Pareto"]
-        return [*lines, *_table(headers, rows), ""]
+        headers = [
+            "machine",
+            "model",
+            "engine",
+            "version",
+            "placement",
+            "tokens",
+            "generation t/s",
+            "mean KLD",
+            "Pareto",
+        ]
+        return [
+            "## Speed / fidelity trade-off",
+            "",
+            "Each speed with the KL-divergence measured on the same machine, engine, build and "
+            "devices. Rows marked ★ are on the Pareto front of their machine: nothing else is "
+            "both faster and closer. A speed without a matching fidelity shows – and stays out "
+            "of the front.",
+            "",
+            *_table(headers, rows),
+            "",
+        ]

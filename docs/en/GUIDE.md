@@ -170,7 +170,9 @@ for tighter error bars. Files cached before edge-smith tracked the engine (#58) 
 reused: delete them from `datasets/kld/` to free the space.
 
 Fidelity depends little on the device, but engines do not compute exactly the same numbers:
-compare fidelity records of the same engine.
+compare fidelity records of the same engine, and measure fidelity with the engine and the
+devices whose speed you want to judge. `bench fidelity` takes the same placement options as
+`bench speed`, and its records keep them.
 
 ## 9. Placement sweeps
 
@@ -263,11 +265,31 @@ poetry run edge-smith results archive
 
 Results are stored in `results/<kind>/<alias>.jsonl`, one line per measurement and one file
 per machine. This directory stays on the machine: git ignores it, so you can measure as
-often as you like. `edge-smith report` rebuilds `results/REPORT.md`: speed per machine,
-fidelity per quantization, local programs, and the **speed / fidelity trade-off**, where the
-rows marked ★ form the Pareto front (nothing else is both faster and closer to the
-reference). `results mine` lists the files measured by this machine; the Ansible `collect`
-playbook uses it ([DEPLOYMENT.md](DEPLOYMENT.md)).
+often as you like. `edge-smith report` rebuilds `results/REPORT.md`: speed, fidelity, local
+programs, and the **speed / fidelity trade-off**, where the rows marked ★ form the Pareto
+front of their machine (nothing else is both faster and closer to the reference).
+`results mine` lists the files measured by this machine; the Ansible `collect` playbook uses
+it ([DEPLOYMENT.md](DEPLOYMENT.md)).
+
+The report shows the latest measurement of each configuration, and the result files keep
+them all. It merges two records only when everything below is identical:
+
+- **speed**: machine, model, engine, engine version and the whole placement (devices, layers,
+  every other option, sweep label, prompt and generated tokens);
+- **fidelity**: machine, model, reference, engine, engine version, placement, dataset, context
+  and chunks;
+- **local programs**: machine, program and input file.
+
+Builds whose version is `unknown` are never merged: they may differ.
+
+The placement column names the devices, then the options under their llama.cpp names:
+`Vulkan1, ngl 99`, or `ts 3/1` for `--tensor-split 3,1`. `default devices` means that the command
+named none, so llama.cpp chose.
+
+The trade-off pairs each speed with the fidelity measured on the same machine, engine, engine
+version and devices. A speed without one shows `–` and stays out of the Pareto front: measure
+its fidelity to place it. Fidelity records made before #80 do not say which devices they used:
+their placement shows `–`, and they are paired by machine, engine and engine version only.
 
 `edge-smith results archive` copies the results that deserve to be kept to the **archive**,
 a directory outside the project, typically a clone of a private repository such as
