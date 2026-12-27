@@ -204,6 +204,36 @@ def test_a_reference_from_an_unknown_build_is_never_reused(project: ProjectPaths
     assert reference_runs(project, engines) == 2
 
 
+def test_fidelity_records_keep_their_placement(project: ProjectPaths) -> None:
+    """#80: without its devices, a run on one GPU looks like a run on another.
+
+    Given a comparison on the second Vulkan device, when both records are published,
+    then the reference and the candidate say which devices and layers they used.
+    """
+    store = make_store(project)
+    benchmark = FidelityBenchmark(store, "machine-a1b2c3", project.datasets_dir / "kld")
+
+    def perplexity(args: Sequence[str]) -> CommandResult:
+        if "--kl-divergence" not in args:
+            Path(args[args.index("--kl-divergence-base") + 1]).write_bytes(b"logits")
+        return ok(stderr="Final estimate: PPL = 14.9 +/- 0.1\nMean    KLD:   0.02 ±   0.01\n")
+
+    benchmark.compare(
+        make_engine(project, FakeRunner({"llama-perplexity": perplexity}), "vulkan"),
+        candidate=("gemma4-e2b:Q4_K_M", Path("q4.gguf")),
+        reference=("gemma4-e2b:Q8_0", Path("q8.gguf")),
+        text_file=write_file(project.datasets_dir / "wiki.test.raw", "text"),
+        placement=Placement(devices=("Vulkan1",), n_gpu_layers=20),
+    )
+
+    records = store.records("fidelity")
+    assert [record.model for record in records] == ["gemma4-e2b:Q8_0", "gemma4-e2b:Q4_K_M"]
+    for record in records:
+        assert record.placement["devices"] == ["Vulkan1"]
+        assert record.placement["n_gpu_layers"] == 20
+        assert record.placement["reference"] == "gemma4-e2b:Q8_0"
+
+
 # --- placement sweeps ----------------------------------------------------------------------
 SWEEP = """
 name = "gpu-igpu"
