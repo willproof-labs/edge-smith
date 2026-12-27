@@ -10,6 +10,9 @@ chunks) and cached in ``datasets/kld/``, so a record never mixes two engines (#5
 from a build that cannot be identified are recomputed every time. They are large: roughly
 ``vocabulary size x 2 bytes`` per scored token, which is why runs are limited to a number
 of chunks by default.
+
+Each record keeps the placement of its run next to the reference, dataset, context and chunks:
+two devices of one engine do not compute exactly the same numbers (#80).
 """
 
 from __future__ import annotations
@@ -95,7 +98,7 @@ class FidelityBenchmark:
                 context=context,
                 chunks=chunks,
             )
-            self._publish(engine, reference[0], reference[0], result, context, chunks)
+            self._publish(engine, reference[0], reference[0], result, placement, context, chunks)
         result = engine.perplexity(
             candidate[1],
             placement,
@@ -104,7 +107,9 @@ class FidelityBenchmark:
             context=context,
             chunks=chunks,
         )
-        return self._publish(engine, candidate[0], reference[0], result, context, chunks)
+        return self._publish(
+            engine, candidate[0], reference[0], result, placement, context, chunks
+        )
 
     def _publish(
         self,
@@ -112,6 +117,7 @@ class FidelityBenchmark:
         model: str,
         reference: str,
         result: PerplexityResult,
+        placement: Placement,
         context: int,
         chunks: int | None,
     ) -> RunRecord:
@@ -130,6 +136,7 @@ class FidelityBenchmark:
                 "dataset": "wikitext-2-raw/wiki.test.raw",
                 "context": context,
                 "chunks": chunks,
+                **placement.to_dict(),
             },
             metrics={
                 "ppl": result.ppl,
