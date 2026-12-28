@@ -9,6 +9,7 @@ self-hosted benchmark runner that can only run on a private repository.
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,10 @@ SHARED_WORKFLOW = re.compile(
 
 def load(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def load_toml(path: Path) -> dict[str, Any]:
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 def triggers(workflow: dict[Any, Any]) -> dict[str, Any]:
@@ -144,6 +149,32 @@ def test_benchmark_workflow_is_manual_and_private_repositories_only() -> None:
     assert set(triggers(benchmark)) == {"workflow_dispatch"}
     assert "self-hosted" in job["runs-on"]
     assert "github.event.repository.private" in job["if"]
+
+
+@pytest.mark.parametrize("path", workflow_files(), ids=lambda p: p.name)
+def test_workflows_install_only_locked_tools(path: Path) -> None:
+    """Every tool comes from poetry.lock, except Poetry itself, which reads it.
+
+    Given a tool installed any other way, a version already present on the runner or a site
+    that is down decides what runs: pipx kept a preinstalled Ansible that our limit excluded,
+    and Ansible Galaxy stopped every pull request when it went down.
+    """
+    commands = "\n".join(str(step.get("run", "")) for step in steps(load(path)))
+
+    assert "ansible-galaxy" not in commands
+    assert "pip install" not in commands
+    for package in re.findall(r"pipx install (.+)", commands):
+        assert package.startswith('"poetry=='), package
+
+
+def test_ansible_is_locked_in_an_optional_group() -> None:
+    """The ansible package brings ansible-core and the collections our roles use."""
+    project = load_toml(ROOT / "pyproject.toml")
+    locked = {package["name"] for package in load_toml(ROOT / "poetry.lock")["package"]}
+
+    assert [name.split(">")[0] for name in project["dependency-groups"]["deploy"]] == ["ansible"]
+    assert project["tool"]["poetry"]["group"]["deploy"]["optional"] is True
+    assert {"ansible", "ansible-core"} <= locked
 
 
 def test_dependabot_watches_actions_and_python_packages() -> None:
