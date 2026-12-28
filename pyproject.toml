@@ -26,6 +26,11 @@ dev = [
     "pyyaml>=6.0.5,<7",               # used by tests that validate CI and Ansible YAML files
     "types-PyYAML>=6.0.12.20261220",
 ]
+# Checks the playbooks of deploy/ansible in CI. The package brings ansible-core and the
+# collections the roles use, so nothing comes from Ansible Galaxy.
+deploy = [
+    "ansible>=12.3,<13",
+]
 
 [build-system]
 requires = ["poetry-core>=2.0,<3"]
@@ -33,6 +38,10 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 packages = [{ include = "edge_smith", from = "src" }]
+
+# Not installed by default: only useful on a machine that runs the playbooks (not Windows).
+[tool.poetry.group.deploy]
+optional = true
 
 # ---------------------------------------------------------------------------
 # Ruff: formatting and linting (PEP 8, docstrings, security rules)

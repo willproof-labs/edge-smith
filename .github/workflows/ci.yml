@@ -93,7 +93,7 @@ jobs:
       - name: Install Poetry
         run: pipx install "poetry==${POETRY_VERSION}"
       - name: Install dependencies
-        run: poetry install --with dev --no-interaction
+        run: poetry install --with dev,deploy --no-interaction
       - name: pip-audit (known vulnerabilities in dependencies)
         run: poetry run pip-audit --skip-editable
 
@@ -108,13 +108,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install Ansible
-        run: pipx install --include-deps "ansible-core>=2.17,<2.20"
-      - name: Install collections
-        run: ansible-galaxy collection install -r deploy/ansible/requirements.yml
+      - name: Install Poetry
+        run: pipx install "poetry==${POETRY_VERSION}"
+      - name: Install Ansible and its collections (from poetry.lock, never from Galaxy)
+        run: poetry install --only deploy --no-interaction
       - name: Syntax check of every playbook
         working-directory: deploy/ansible
         run: |
           for playbook in playbooks/*.yml; do
-            ansible-playbook --syntax-check -i inventory/hosts.example.yml "$playbook"
+            poetry run ansible-playbook --syntax-check -i inventory/hosts.example.yml "$playbook"
           done
