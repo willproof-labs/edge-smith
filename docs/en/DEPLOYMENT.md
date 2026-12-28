@@ -24,6 +24,16 @@ cd deploy/ansible
 ansible-galaxy collection install -r requirements.yml
 ```
 
+The last command needs Ansible Galaxy. When that site is down, install the `ansible` package
+from PyPI instead: it already contains both collections, and CI checks the playbooks with it.
+
+```bash
+pipx uninstall ansible-core
+pipx install --include-deps "ansible>=12.3,<13"
+```
+
+Without the first line, pipx keeps the commands of the `ansible-core` already installed.
+
 ## Inventory and secrets
 
 ```bash
